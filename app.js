@@ -60,19 +60,60 @@ function tagReveal(el, type = 'fade-up', delay = 0) {
   else el.style.removeProperty('--d');
 }
 
+function parseMetric(raw) {
+  const m = String(raw ?? '').trim().match(/^([^0-9-]*)(-?\d{1,3}(?:\.\d{3})+|-?\d+)(?:,(\d+))?(.*)$/);
+  if (!m) return null;
+  const [, prefix, intPart, decPart, suffix] = m;
+  const hasThousandDot = intPart.includes('.');
+  const decimals = decPart ? decPart.length : 0;
+  const target = parseFloat(intPart.replace(/\./g, '') + (decPart ? '.' + decPart : ''));
+  if (!Number.isFinite(target)) return null;
+  return { prefix, target, decimals, hasThousandDot, suffix, raw: String(raw).trim() };
+}
+
+function formatMetric(val, meta) {
+  const fixed = val.toFixed(meta.decimals);
+  let [intStr, decStr] = fixed.split('.');
+  if (meta.hasThousandDot) intStr = intStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return meta.prefix + intStr + (decStr !== undefined ? ',' + decStr : '') + meta.suffix;
+}
+
+function animateCountUp(el) {
+  if (!el || el.dataset.counted) return;
+  const meta = parseMetric(el.dataset.countTarget || el.textContent);
+  if (!meta) return;
+  el.dataset.counted = '1';
+  if (!motionEnabled()) {
+    el.textContent = meta.raw;
+    return;
+  }
+  const dur = 850;
+  const start = performance.now();
+  const easeExpoOut = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+  function tick(now) {
+    const t = Math.min(1, (now - start) / dur);
+    el.textContent = t >= 1 ? meta.raw : formatMetric(meta.target * easeExpoOut(t), meta);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 let revealObserver = null;
 function revealEl(el) {
   if (!el || el.classList.contains('is-visible')) return;
   el.classList.add('is-visible');
   revealObserver?.unobserve(el);
   const type = el.dataset.reveal;
-  if (type === 'mask' || type === 'photo') {
-    const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
-    setTimeout(() => el.classList.add('is-settled'), delay + 860);
-  }
-  if (type === 'veil' || type === 'polaroid') {
-    const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
-    setTimeout(() => el.classList.add('is-parallax-ready'), delay + 860);
+  const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+  const dur = (type === 'mask' || type === 'veil' || type === 'polaroid' || type === 'curtain') ? 980 : 600;
+  setTimeout(() => {
+    el.classList.add('is-settled');
+    if (type === 'veil' || type === 'polaroid') el.classList.add('is-parallax-ready');
+  }, delay + dur);
+  const metricVal = el.matches?.('.metrics > div') ? el.querySelector('dd') : null;
+  if (metricVal) {
+    if (delay) setTimeout(() => animateCountUp(metricVal), delay);
+    else animateCountUp(metricVal);
   }
 }
 
@@ -80,25 +121,28 @@ function getRevealObserver() {
   if (revealObserver || !('IntersectionObserver' in window)) return revealObserver;
   revealObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting || entry.boundingClientRect.top <= innerHeight) {
+      if (entry.isIntersecting || entry.boundingClientRect.bottom <= innerHeight * 0.92) {
         revealEl(entry.target);
       }
     }
-  }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
   return revealObserver;
 }
 
-function revealInView(scope = document) {
+function revealInView(scope = document, includeAboveFold = false) {
   const candidates = scope.querySelectorAll('[data-reveal]:not(.is-visible), .block:not(.is-visible), .end:not(.is-visible), .process:not(.is-visible)');
   if (!candidates.length) return;
-  const nearBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 24;
+  const nearBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 36;
   if (!motionEnabled() || nearBottom) {
     candidates.forEach(revealEl);
     return;
   }
+  const triggerLine = includeAboveFold ? innerHeight * 0.98 : innerHeight * 0.92;
   for (const el of candidates) {
     const r = el.getBoundingClientRect();
-    if (r.top <= innerHeight * 1.02 || r.bottom <= innerHeight) {
+    const isDivider = el.matches('.block, .end, .process');
+    const isHidden = r.width === 0 && r.height === 0;
+    if (isHidden || r.bottom <= innerHeight || (isDivider && r.top <= triggerLine) || r.top <= triggerLine) {
       revealEl(el);
     }
   }
@@ -117,9 +161,9 @@ function observeReveals(scope = document, forceVisibleInView = false) {
     else revealEl(el);
   }
   if (forceVisibleInView) {
-    requestAnimationFrame(() => requestAnimationFrame(() => revealInView(scope)));
+    requestAnimationFrame(() => requestAnimationFrame(() => revealInView(scope, true)));
   } else {
-    requestAnimationFrame(() => revealInView(scope));
+    requestAnimationFrame(() => revealInView(scope, true));
   }
 }
 
@@ -130,8 +174,10 @@ function mountMagnetic(scope = document) {
     if (el.closest('.related') || el.dataset.magnetBound) continue;
     el.dataset.magnetBound = '1';
     el.setAttribute('data-magnet', '');
+    let resetTimer = null;
     el.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || !fineDesktop.matches || reduceMotion.matches) return;
+      clearTimeout(resetTimer);
       const r = el.getBoundingClientRect();
       const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
       const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
@@ -145,77 +191,113 @@ function mountMagnetic(scope = document) {
       el.classList.add('is-magnet-reset');
       el.style.setProperty('--mx', '0px');
       el.style.setProperty('--my', '0px');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => el.classList.remove('is-magnet-reset'), 480);
     };
     el.addEventListener('pointerleave', reset);
     el.addEventListener('blur', reset);
   }
 }
 
+function mountPolaroidTilt(scope = document) {
+  if (!fineDesktop.matches || !motionEnabled()) return;
+  const polaroid = scope.querySelector?.('.about > img');
+  if (!polaroid || polaroid.dataset.tiltBound) return;
+  polaroid.dataset.tiltBound = '1';
+  let resetTimer = null;
+  polaroid.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !fineDesktop.matches || reduceMotion.matches) return;
+    if (!polaroid.classList.contains('is-parallax-ready')) return;
+    clearTimeout(resetTimer);
+    const r = polaroid.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+    polaroid.classList.remove('is-tilt-reset');
+    polaroid.classList.add('is-tilting');
+    polaroid.style.setProperty('--rx', (-ny * 3).toFixed(2) + 'deg');
+    polaroid.style.setProperty('--ry', (nx * 3).toFixed(2) + 'deg');
+  });
+  const reset = () => {
+    polaroid.classList.remove('is-tilting');
+    polaroid.classList.add('is-tilt-reset');
+    polaroid.style.setProperty('--rx', '0deg');
+    polaroid.style.setProperty('--ry', '0deg');
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => polaroid.classList.remove('is-tilt-reset'), 650);
+  };
+  polaroid.addEventListener('pointerleave', reset);
+}
+
 function setupChoreography(scope = document) {
-  // Hero beranda (~0.9s total)
+  // Hero beranda: masked title -> curtain portrait -> stagger 90ms
   const hero = scope.querySelector?.('.hero');
   if (hero) {
-    tagReveal(hero.querySelector('.intro .status'), 'fade-up', 40);
-    tagReveal(hero.querySelector('.intro h1'), 'mask', 100);
-    tagReveal(hero.querySelector('.portrait'), 'veil', 80);
-    tagReveal(hero.querySelector('.intro > p:not(.summary)'), 'fade-up', 220);
-    tagReveal(hero.querySelector('.intro .summary'), 'fade-up', 300);
-    tagReveal(hero.querySelector('.intro .primary'), 'fade-up', 380);
-    tagReveal(hero.querySelector('.social'), 'fade-up', 460);
+    tagReveal(hero.querySelector('.intro .status'), 'fade-up', 30);
+    tagReveal(hero.querySelector('.intro h1'), 'mask', 80);
+    tagReveal(hero.querySelector('.portrait'), 'veil', 110);
+    tagReveal(hero.querySelector('.intro > p:not(.summary)'), 'fade-up', 240);
+    tagReveal(hero.querySelector('.intro .summary'), 'fade-up', 330);
+    tagReveal(hero.querySelector('.intro .primary'), 'fade-up', 420);
+    tagReveal(hero.querySelector('.social'), 'fade-up', 510);
   }
   // Header halaman detail & arsip
   const cover = scope.querySelector?.('.cover');
   if (cover) {
-    tagReveal(cover.querySelector(':scope > img'), 'veil', 60);
-    tagReveal(cover.querySelector('.eyebrow'), 'fade-up', 60);
-    tagReveal(cover.querySelector('h1'), 'mask', 120);
-    tagReveal(cover.querySelector('p'), 'fade-up', 240);
+    tagReveal(cover.querySelector(':scope > img'), 'veil', 80);
+    tagReveal(cover.querySelector('.eyebrow'), 'fade-up', 40);
+    tagReveal(cover.querySelector('h1'), 'mask', 100);
+    tagReveal(cover.querySelector('p'), 'fade-up', 230);
     tagReveal(cover.querySelector('.actions'), 'fade-up', 320);
   }
   const journalEl = scope.querySelector?.('.journal');
   if (journalEl) {
     tagReveal(journalEl.querySelector('.eyebrow'), 'fade-up', 40);
     tagReveal(journalEl.querySelector('h1'), 'mask', 100);
-    tagReveal(journalEl.querySelector('.lead'), 'fade-up', 220);
-    tagReveal(journalEl.querySelector('.views'), 'fade-up', 280);
-    tagReveal(journalEl.querySelector('.figure'), 'fade-up', 340);
+    tagReveal(journalEl.querySelector('.lead'), 'fade-up', 230);
+    tagReveal(journalEl.querySelector('.views'), 'fade-up', 310);
+    tagReveal(journalEl.querySelector('.figure'), 'fade-up', 390);
   }
   const archiveEl = scope.querySelector?.('.archive');
   if (archiveEl) {
     tagReveal(archiveEl.querySelector('h1'), 'mask', 80);
-    tagReveal(archiveEl.querySelector('.filters'), 'fade-up', 180);
+    tagReveal(archiveEl.querySelector('.filters'), 'fade-up', 190);
   }
   // Section headings & Tentang Saya / Polaroid / Cara kerja / Toolkit
   scope.querySelectorAll?.('section.block > h2, section.block > .row > h2, .about > h2, #kontak > h2').forEach(h => tagReveal(h, 'mask', 0));
   const polaroid = scope.querySelector?.('.about > img');
   if (polaroid) tagReveal(polaroid, 'polaroid', 80);
-  scope.querySelectorAll?.('.about > div > p, .about > div > strong').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
-  scope.querySelectorAll?.('.bio > div').forEach((el, i) => tagReveal(el, 'fade-up', 100 + i * 80));
-  scope.querySelectorAll?.('.process-steps .step').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
+  scope.querySelectorAll?.('.about > div > p, .about > div > strong').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.bio > div').forEach((el, i) => tagReveal(el, 'fade-up', 100 + i * 90));
+  scope.querySelectorAll?.('.process-steps .step').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
   const compactProc = scope.querySelector?.('.process .compact');
   if (compactProc) tagReveal(compactProc, 'fade-up', 60);
-  scope.querySelectorAll?.('dl.tools > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
-  // Kartu proyek (gambar veil + teks menyusul)
+  scope.querySelectorAll?.('dl.tools > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
+  // Kartu proyek (Editorial Curtain Wipe + teks menyusul)
   scope.querySelectorAll?.('.project').forEach((card, i) => {
-    const base = i * 90;
-    tagReveal(card.querySelector('.photo'), 'photo', base);
-    tagReveal(card.querySelector('.project-copy'), 'fade-up', base + 90);
-    tagReveal(card.querySelector('.live'), 'fade-up', base + 140);
+    const base = i * 95;
+    tagReveal(card.querySelector('.photo'), 'curtain', base);
+    tagReveal(card.querySelector('.project-copy'), 'fade-up', base + 110);
+    tagReveal(card.querySelector('.live'), 'fade-up', base + 160);
   });
   // Baris Catatan kerja
-  scope.querySelectorAll?.('.entry').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
+  scope.querySelectorAll?.('.entry').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
   const allLink = scope.querySelector?.('#catatan .all');
   if (allLink) tagReveal(allLink, 'fade-up', 120);
   // Detail blocks di case-study & catatan
-  scope.querySelectorAll?.('.facts > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 65));
-  scope.querySelectorAll?.('.pair > section, .pair > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
-  scope.querySelectorAll?.('.preview').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
-  scope.querySelectorAll?.('.choices li').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
-  scope.querySelectorAll?.('.findings dl > div, .findings tbody tr').forEach((el, i) => tagReveal(el, 'fade-up', i * 60));
-  scope.querySelectorAll?.('.metrics > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.facts > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 70));
+  scope.querySelectorAll?.('.pair > section, .pair > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 95));
+  scope.querySelectorAll?.('.preview').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.choices li').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.findings dl > div, .findings tbody tr').forEach((el, i) => tagReveal(el, 'fade-up', i * 65));
+  scope.querySelectorAll?.('.metrics > div').forEach((el, i) => {
+    tagReveal(el, 'fade-up', i * 100);
+    const dd = el.querySelector('dd');
+    if (dd && !dd.dataset.countTarget) dd.dataset.countTarget = dd.textContent.trim();
+  });
   scope.querySelectorAll?.('.walkthrough, .scope, .links, .next, .related, .note-nav, #kontak > .row').forEach(el => tagReveal(el, 'fade-up', 60));
 
   mountMagnetic(scope);
+  mountPolaroidTilt(scope);
 }
 
 let scrollRuntimeStarted = false;
@@ -319,14 +401,23 @@ function enableMenu() {
 function trackDesktopSection() {
   const desktop = matchMedia('(min-width:960px)');
   const header = $('.mast');
+  const menu = $('#menu');
   const links = Array.from(document.querySelectorAll('#menu a[href^="#"]'));
   const sections = links.map(a => document.getElementById(a.hash.slice(1)));
+  let spyBar = null;
+  if (menu && motionEnabled()) {
+    menu.classList.add('has-spy');
+    spyBar = document.createElement('span');
+    spyBar.className = 'menu-indicator';
+    spyBar.setAttribute('aria-hidden', 'true');
+    menu.append(spyBar);
+  }
   let queued = false;
   function refresh() {
     queued = false;
     const scrolling = desktop.matches && scrollY > 24;
     const atEnd = scrolling && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const limit = header.offsetHeight + Math.min(160, innerHeight * 0.2);
+    const limit = header.offsetHeight + Math.min(180, innerHeight * 0.24);
     let active = -1;
     if (scrolling) sections.forEach((el,i) => {
       if (el && el.getBoundingClientRect().top <= limit) active = i;
@@ -339,6 +430,15 @@ function trackDesktopSection() {
       if (i === active) a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
+    if (spyBar) {
+      const target = active >= 0 && desktop.matches ? links[active] : null;
+      if (target) {
+        spyBar.style.transform = `translate3d(${target.offsetLeft}px, 0, 0) scaleX(${target.offsetWidth})`;
+        spyBar.classList.add('is-active');
+      } else {
+        spyBar.classList.remove('is-active');
+      }
+    }
   }
   function schedule() {
     if (!queued && (desktop.matches || header.classList.contains('scrolled'))) {
@@ -396,37 +496,67 @@ function filterList(options, render) {
   select(options.includes(history.state?.filter) ? history.state.filter : 'Semua');
 }
 
+let noteSwapSeq = 0;
 function listNotes(items, animateNow = false) {
   const container = $('#updates');
-  container.innerHTML = items.map(n => `
-    <a class="entry" href="${noteURL(n)}">
-      <span class="entry-art">${img(n.image,'',false,n.title)}</span>
-      <time datetime="${escapeHTML(n.month)}">${month(n.month)}${page==='catatan' && n.tag ? '<small>'+escapeHTML(n.tag)+'</small>' : ''}</time>
-      <div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.summary)}</p></div><span class="entry-cue" aria-hidden="true">Baca</span>
-    </a>`).join('') || '<p>Belum ada catatan.</p>';
-  setupChoreography(container);
-  observeReveals(container, animateNow);
+  const paint = () => {
+    container.innerHTML = items.map(n => `
+      <a class="entry" href="${noteURL(n)}">
+        <span class="entry-art">${img(n.image,'',false,n.title)}</span>
+        <time datetime="${escapeHTML(n.month)}">${month(n.month)}${page==='catatan' && n.tag ? '<small>'+escapeHTML(n.tag)+'</small>' : ''}</time>
+        <div><h3><span class="entry-title">${escapeHTML(n.title)}</span></h3><p>${escapeHTML(n.summary)}</p></div><span class="entry-cue" aria-hidden="true">Baca</span>
+      </a>`).join('') || '<p>Belum ada catatan.</p>';
+    setupChoreography(container);
+    observeReveals(container, animateNow);
+  };
+  if (animateNow && motionEnabled()) {
+    const seq = ++noteSwapSeq;
+    container.classList.add('is-filtering');
+    setTimeout(() => {
+      if (seq !== noteSwapSeq) return;
+      paint();
+      requestAnimationFrame(() => container.classList.remove('is-filtering'));
+    }, 150);
+  } else {
+    container.classList.remove('is-filtering');
+    paint();
+  }
 }
 
 function home() {
   const categories = projects.map(x => x.category).sort((a,b) => a.localeCompare(b));
+  let filterSeq = 0;
   filterList(categories, (category, isSwitch) => {
     const shown = projects.filter(p => category === 'Semua' || p.category === category);
     const grid = $('#projects');
-    grid.dataset.count = shown.length;
-    grid.innerHTML = shown.map(p => `
-      <article class="project" data-project="${escapeHTML(p.id)}">
-        <a class="project-link" href="${projectURL(p)}">
-        <div class="photo">${img(p.cover, '', false, p.title)}</div>
-        <div class="project-copy"><small><span>${escapeHTML(p.category)}${p.badge ? ' · '+escapeHTML(p.badge) : ''}</span>${p.year ? '<span class="year">'+escapeHTML(p.year)+'</span>' : ''}</small>
-        <h3><span class="title-line">${escapeHTML(p.title)}</span></h3><p>${escapeHTML(p.summary)}</p>
-        ${p.highlight ? '<span class="highlight">'+escapeHTML(p.highlight)+'</span>' : ''}
-        <span class="read-case">Baca studi kasus</span></div>
-        </a>
-        ${p.url && p.quickLink ? external(p.url,p.quickLink,'live') : ''}
-      </article>`).join('') || '<p>Belum ada proyek.</p>';
-    setupChoreography(grid);
-    observeReveals(grid, isSwitch);
+    const paint = () => {
+      grid.dataset.count = shown.length;
+      grid.innerHTML = shown.map(p => `
+        <article class="project" data-project="${escapeHTML(p.id)}">
+          <a class="project-link" href="${projectURL(p)}">
+          <div class="photo">${img(p.cover, '', false, p.title)}</div>
+          <div class="project-copy"><small><span>${escapeHTML(p.category)}${p.badge ? ' · '+escapeHTML(p.badge) : ''}</span>${p.year ? '<span class="year">'+escapeHTML(p.year)+'</span>' : ''}</small>
+          <h3><span class="title-line">${escapeHTML(p.title)}</span></h3><p>${escapeHTML(p.summary)}</p>
+          ${p.highlight ? '<span class="highlight">'+escapeHTML(p.highlight)+'</span>' : ''}
+          <span class="read-case">Baca studi kasus</span></div>
+          </a>
+          ${p.url && p.quickLink ? external(p.url,p.quickLink,'live') : ''}
+        </article>`).join('') || '<p>Belum ada proyek.</p>';
+      setupChoreography(grid);
+      observeReveals(grid, isSwitch);
+    };
+    if (isSwitch && motionEnabled()) {
+      const seq = ++filterSeq;
+      grid.classList.add('is-filtering');
+      setTimeout(() => {
+        if (seq !== filterSeq) return;
+        paint();
+        requestAnimationFrame(() => grid.classList.remove('is-filtering'));
+      }, 150);
+    } else {
+      grid.classList.remove('is-filtering');
+      paint();
+    }
   });
   listNotes(notes.slice(0,3));
   trackDesktopSection();
@@ -671,7 +801,7 @@ function openGallery(index, source) {
     const cap = box.querySelector('.caption');
     cap.querySelector('span').textContent = (kind ? kind+' · ':'') + title + ' — ' + (index+1) + ' / ' + gallery.length;
     cap.querySelector('small').textContent = description || '';
-    if (!isInitial && motionEnabled()) {
+    if (motionEnabled()) {
       cap.classList.remove('is-shifting');
       void cap.offsetWidth;
       cap.classList.add('is-shifting');

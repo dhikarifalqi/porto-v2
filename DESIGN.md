@@ -108,7 +108,7 @@ Prinsip utama: **dilarang menempelkan panah dekoratif (`→`, `↗`, `↓`, `↑
 - Pertahankan struktur grid 2×2 desktop pada `<dl class="tools">`, grid 3 kolom desktop pada `.tiles`, serta aturan breakpoint `960px`, `768px`, dan `365px`.
 - Setelah menambah atau mengubah konten, uji kembali pada lebar `1440px`, `820px`, `390px`, dan `360px` untuk memastikan nol horizontal overflow dan target sentuh minimal `44px × 44px`.
 
-## 6. Motion System (Editorial Cinematic Motion)
+## 6. Motion System (Editorial Cinematic Motion V2)
 
 Seluruh animasi dibangun murni dengan CSS3 modern + Vanilla JS tanpa library eksternal (tanpa GSAP, AOS, Framer, dll.), diaktifkan secara progresif lewat class `js-motion` pada `<html>` agar konten tetap tampil 100% jika JavaScript gagal atau `prefers-reduced-motion: reduce` aktif.
 
@@ -116,16 +116,19 @@ Seluruh animasi dibangun murni dengan CSS3 modern + Vanilla JS tanpa library eks
 
 | Token | Nilai | Peran |
 | :--- | :--- | :--- |
-| `--ease-editorial` | `cubic-bezier(0.22, 1, 0.36, 1)` | Kurva utama seluruh reveal, hover, transisi, dan return spring |
-| `--dur-fast` | `240ms` | Mikro-interaksi, hairline underline, navbar frosted scroll, toast |
-| `--dur-med` | `520ms` | Scroll reveal kartu, daftar, metrik, dan langkah `Cara kerja` |
-| `--dur-slow` | `820ms` | Masked heading reveal, veil potret hero, polaroid settle, hairline divider |
+| `--ease-editorial` | `cubic-bezier(0.16, 1, 0.3, 1)` | Kurva utama reveal, hover, count-up settle, dan return spring (start tegas, glide panjang) |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Editorial Curtain Wipe (`scaleY`/`clip-path`) dan fade transisi filter/halaman |
+| `--dur-fast` | `240ms` | Mikro-interaksi, navbar frosted scroll, toast |
+| `--dur-med` | `560ms` | Scroll reveal daftar, teks kartu, langkah `Cara kerja`, dan blok studi kasus |
+| `--dur-slow` | `950ms` | Editorial Curtain Wipe (`1.08 → 1.0`), masked heading reveal, polaroid settle, hairline divider |
 
-### Aturan Performa & Batasan Anti-Animasi Berlebihan
-- **GPU-only (60fps):** hanya menganimasikan `transform`, `opacity`, dan `clip-path`. Dilarang menganimasikan properti layout (`width`, `height`, `top`, `left`, `margin`).
-- **Anti-terpotong huruf italic:** masked slide-up heading memakai `clip-path` dengan inset negatif lega lalu dilepas ke `clip-path: none` setelah selesai (`.is-settled`), bukan `overflow: hidden` permanen.
-- **Anti-stuck `opacity: 0`:** `IntersectionObserver` selalu di-observasi ulang setelah render dinamis (proyek, filter, studi kasus, catatan), dilengkapi viewport scan dan failsafe akhir halaman.
-- **Karakter tenang & presisi:** dilarang memakai bounce berlebihan, spin, shake, glow/neon, atau partikel.
-- **Batas gerak halus:** micro-parallax rAF dibatasi maksimal `±14px` (khusus desktop `min-width: 960px` & `pointer: fine`), magnetic CTA dibatasi maksimal `±5px`, dan page transition internal dibatasi `180ms` dengan reset `pageshow` (aman bfcache) tanpa mencegat tautan `target="_blank"`, `mailto:`, `#`, atau klik modifier.
-- **Reduced Motion:** pada `@media (prefers-reduced-motion: reduce)`, seluruh animasi, transisi, parallax, dan progress bar dinonaktifkan serta seluruh elemen langsung tampil pada `opacity: 1; transform: none; clip-path: none`.
+### Fitur & Aturan Performa V2
+- **GPU-only (60fps) + Pembersihan `will-change`:** hanya menganimasikan `transform`, `opacity`, dan `clip-path`. Kelas `.is-settled` otomatis mengembalikan `will-change: auto` dan melepas `clip-path` setelah transisi selesai agar memori GPU tetap ringan di HP.
+- **Trigger Scroll Terkalibrasi:** `IntersectionObserver` memakai `threshold: 0.12` dan `rootMargin: '0px 0px -8% 0px'`, dipasangkan dengan viewport scan & failsafe akhir halaman (0 elemen tersangkut di `opacity: 0` termasuk konten dinamis JSON dan scroll cepat ke footer).
+- **Editorial Curtain Wipe:** potret hero dan thumbnail kartu proyek tersingkap melalui tirai `#070d17` (`clip-path`/`scaleY`) sambil gambar zoom-out lembut `1.08 → 1.0` dalam `950ms`.
+- **Directional Editorial Underline & Card Polish:** garis bawah `1px` tautan navigasi, hero, baris `Catatan kerja`, dan footer masuk dari kiri (`transform-origin: left`) dan menyapu habis ke kanan (`transform-origin: right`). Hover kartu proyek desktop menaikkan teks `-2px`, mencerahkan hairline border, dan zoom gambar halus `1.04` (`700ms`).
+- **Micro-Parallax, 3D Polaroid Tilt, & Magnetic CTA (Desktop `min-width: 960px` & `pointer: fine`):** micro-parallax rAF maksimal `±14px`, Polaroid Americana 3D micro-tilt maksimal `±3deg` (`perspective(900px)`), dan magnetic CTA maksimal `±5px`.
+- **Metric Count-Up & Scroll-Spy:** angka metrik utama studi kasus & catatan beranimasi naik `850ms` (expo-out) dengan `font-variant-numeric: lining-nums tabular-nums` dan mempertahankan pemisah koma/titik Bahasa Indonesia secara presisi. Navbar beranda menggunakan indikator scroll-spy geser halus mengikuti seksi aktif.
+- **Anti-terpotong huruf italic:** masked heading reveal (`translateY(26px) → 0`) memakai `clip-path` inset negatif lega lalu dilepas ke `clip-path: none` saat selesai.
+- **Karakter tenang & Reduced Motion:** dilarang memakai bounce berlebihan, spin, shake, glow/neon, atau partikel. Pada `@media (prefers-reduced-motion: reduce)`, seluruh animasi, transisi, count-up, tilt, parallax, dan progress bar dinonaktifkan serta seluruh elemen langsung tampil pada `opacity: 1; transform: none; clip-path: none`.
 

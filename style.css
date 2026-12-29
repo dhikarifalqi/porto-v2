@@ -9,8 +9,9 @@
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;
   --nav:clamp(18px,1.65vw,23px);--text:clamp(16px,1.33vw,18px);
   --margin:clamp(22px,3.8vw,56px);--space:clamp(24px,2.9vw,42px);
-  --ease-editorial:cubic-bezier(0.22,1,0.36,1);
-  --dur-fast:240ms;--dur-med:520ms;--dur-slow:820ms;
+  --ease-editorial:cubic-bezier(0.16,1,0.3,1);
+  --ease-in-out:cubic-bezier(0.65,0,0.35,1);
+  --dur-fast:240ms;--dur-med:560ms;--dur-slow:950ms;
   scroll-behavior:smooth;scroll-padding-top:12px;
 }
 *{box-sizing:border-box}
@@ -763,7 +764,7 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
 .choices li:before{font-size:2.2em;margin-bottom:.36em}
 .findings dt{font:700 1.15em/1.38 var(--sans);letter-spacing:-.02em}
 .metrics dt{font:400 clamp(14px,1.1vw,17px)/1.34 var(--sans);color:var(--sub)}
-.metrics dd,.journal .metrics dd{font:700 clamp(36px,4.5vw,66px)/1.03 var(--serif);letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.metrics dd,.journal .metrics dd{font:700 clamp(36px,4.5vw,66px)/1.03 var(--serif);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
 .walk-nav button{font-size:16px}
 .note-nav{font-size:clamp(16px,1.28vw,19px);line-height:1.37}
 .note-nav a:not(:nth-child(2)){font-weight:700;letter-spacing:-.015em}
@@ -878,26 +879,37 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
   .mast.scrolled::before{position:absolute;content:"";inset:0 calc(-1 * var(--margin));background:var(--bg);z-index:-1}
 }
 
-/* Interaksi editorial tanpa panah dekoratif. */
+/* Interaksi editorial tanpa panah dekoratif (Directional Underline & Card Hover Polish). */
 .entry-cue{display:none}
-.photo img{transition:transform .42s cubic-bezier(.22,1,.36,1)}
-.title-line,.read-case{
+.photo img{transition:transform 700ms var(--ease-editorial)}
+.project .photo{border:1px solid rgba(178,197,221,.16);transition:border-color 420ms var(--ease-editorial)}
+.project-copy .highlight{transition:border-color 420ms var(--ease-editorial),color 420ms var(--ease-editorial)}
+.title-line,.read-case,.entry-title{
   background-image:linear-gradient(currentColor,currentColor);
   background-repeat:no-repeat;
-  background-position:0 100%;
+  background-position:100% 100%;
   background-size:0% 1px;
   padding-bottom:2px;
-  transition:background-size .22s ease;
+  transition:background-size 340ms var(--ease-editorial);
 }
 :is(.social,.links,.end) a,.links button,.all,.mail a,.bar a:not(.brand),.actions a:not(.primary),#galeri .row button,#kontak h2 a{position:relative}
 :is(.social,.links,.end) a:after,.links button:after,.all:after,.mail a:after,.bar a:not(.brand):after,.actions a:not(.primary):after,#galeri .row button:after,#kontak h2 a:after{
   content:"";position:absolute;left:0;right:0;bottom:7px;height:1px;background:currentColor;
-  transform:scaleX(0);transform-origin:left;transition:transform .22s ease;pointer-events:none;
+  transform:scaleX(0);transform-origin:right;transition:transform 320ms var(--ease-editorial);pointer-events:none;
 }
 .mail a:after{bottom:4px}
 #kontak h2 a:after{bottom:2px}
-.mast .cv{transition:background-color .22s ease,border-color .22s ease,color .22s ease}
-.project h3,.next h2,.related h2,.entry h3{transition:color .22s ease}
+#menu{position:relative}
+#menu a:after{transform-origin:right;transition:transform 320ms var(--ease-editorial)}
+#menu.has-spy a[aria-current]:after{opacity:0}
+.menu-indicator{
+  position:absolute;left:0;bottom:3px;height:1px;width:1px;
+  background:var(--ink);transform-origin:left;pointer-events:none;opacity:0;
+  transition:transform 380ms var(--ease-editorial),opacity var(--dur-fast) var(--ease-editorial);
+}
+.menu-indicator.is-active{opacity:1}
+.mast .cv{transition:background-color var(--dur-fast) var(--ease-editorial),border-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial)}
+.project h3,.next h2,.related h2,.entry h3{transition:color var(--dur-fast) var(--ease-editorial)}
 @media(hover:hover){
   #menu a:hover:after,#menu a:focus-visible:after,
   :is(.social,.links,.end) a:hover:after,:is(.social,.links,.end) a:focus-visible:after,
@@ -907,24 +919,33 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
   .bar a:not(.brand):hover:after,.bar a:not(.brand):focus-visible:after,
   .actions a:not(.primary):hover:after,.actions a:not(.primary):focus-visible:after,
   #galeri .row button:hover:after,#galeri .row button:focus-visible:after,
-  #kontak h2 a:hover:after,#kontak h2 a:focus-visible:after{transform:scaleX(1)}
+  #kontak h2 a:hover:after,#kontak h2 a:focus-visible:after{transform:scaleX(1);transform-origin:left}
   .mast .cv:hover{background:rgba(248,246,240,.06);border-color:#d6e1f2b0}
   .filters button:not([aria-pressed=true]):hover{color:var(--ink)}
-  .project-link:hover .photo img,.project-link:focus-visible .photo img{transform:scale(1.035)}
+  .project-link:hover .photo,.project-link:focus-visible .photo{border-color:rgba(248,245,237,.38)}
+  .project-link:hover .photo img,.project-link:focus-visible .photo img{transform:scale(1.04)}
+  .project-link:hover .project-copy,.project-link:focus-visible .project-copy,
+  .js-motion .project-link:hover .project-copy.is-visible,.js-motion .project-link:focus-visible .project-copy.is-visible{
+    transform:translate3d(0,-2px,0);
+    transition:transform 380ms var(--ease-editorial),opacity var(--dur-med) var(--ease-editorial);
+    transition-delay:0ms;
+  }
+  .project-link:hover .project-copy .highlight,.project-link:focus-visible .project-copy .highlight{border-top-color:rgba(248,245,237,.36)}
   .project-link:hover h3,.project-link:focus-visible h3,
   .next:hover h2,.next:focus-visible h2,
   .related:hover h2,.related:focus-visible h2{color:#d8e3f2}
   .project-link:hover .title-line,.project-link:focus-visible .title-line,
   .project-link:hover .read-case,.project-link:focus-visible .read-case,
   .next:hover .title-line,.next:focus-visible .title-line,
-  .related:hover .title-line,.related:focus-visible .title-line{background-size:100% 1px}
+  .related:hover .title-line,.related:focus-visible .title-line,
+  .entry:hover .entry-title,.entry:focus-visible .entry-title{background-position:0% 100%;background-size:100% 1px}
   .bar a:hover svg,.end a:hover svg,.missing .primary:hover svg,#prev-step:not(:disabled):hover svg,.controls button:first-child:hover svg{transform:translateX(-3px)}
   .controls button:last-child:hover svg{transform:translateX(3px)}
 }
 @media(min-width:960px){
-  .entry{padding-inline:14px;margin-inline:-14px;border-radius:4px;transition:background-color .22s ease}
-  .entry>div{transition:transform .22s ease}
-  .entry-cue{display:inline-block;font:500 14px/1 var(--sans);letter-spacing:.01em;color:var(--sub);opacity:0;transform:translateX(-4px);transition:opacity .22s ease,transform .22s ease;white-space:nowrap;align-self:center}
+  .entry{padding-inline:14px;margin-inline:-14px;border-radius:4px;transition:background-color var(--dur-fast) var(--ease-editorial)}
+  .entry>div{transition:transform 320ms var(--ease-editorial)}
+  .entry-cue{display:inline-block;font:500 14px/1 var(--sans);letter-spacing:.01em;color:var(--sub);opacity:0;transform:translateX(-4px);transition:opacity var(--dur-fast) var(--ease-editorial),transform 320ms var(--ease-editorial);white-space:nowrap;align-self:center}
   .entry:focus-visible{background:rgba(248,246,240,.03)}
   .entry:focus-visible>div{transform:translateX(4px)}
   .entry:focus-visible h3{color:#d8e3f2}
@@ -937,13 +958,15 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
   .entry:hover .entry-cue{opacity:1;transform:translateX(0)}
 }
 
-/* ==================== Editorial Cinematic Motion (GPU-only) ==================== */
+/* ==================== Editorial Cinematic Motion V2 (GPU-only) ==================== */
 .scroll-progress{
   position:fixed;top:0;left:0;right:0;height:1.5px;z-index:20;pointer-events:none;
   background:linear-gradient(90deg,rgba(248,245,237,.42),var(--ink));
   transform-origin:left;transform:scaleX(0);will-change:transform;
 }
 #proyek{background:var(--bg);position:relative;z-index:1}
+#projects,#updates{transition:opacity 160ms var(--ease-in-out),transform 160ms var(--ease-in-out)}
+#projects.is-filtering,#updates.is-filtering{opacity:0;transform:translate3d(0,6px,0)}
 @media(min-width:768px){
   .process-steps{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .65em}
   .process-steps .step{display:inline-block}
@@ -973,7 +996,7 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
 .bar.scrolled{background:rgba(7,13,23,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:#b2c5dd38}
 
 /* Page transition ringan + aman bfcache */
-.js-motion body{animation:page-in 260ms var(--ease-editorial) both;transition:opacity 180ms var(--ease-editorial)}
+.js-motion body{animation:page-in 280ms var(--ease-editorial) both;transition:opacity 180ms var(--ease-in-out)}
 .js-motion body.is-leaving{opacity:0}
 @keyframes page-in{from{opacity:0}to{opacity:1}}
 
@@ -986,17 +1009,20 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
 }
 .js-motion .block.is-visible::before,.js-motion .end.is-visible::before,.js-motion .process.is-visible::before{transform:scaleX(1)}
 
-/* Scroll & hero reveal primitives (progressive enhancement di bawah .js-motion) */
+/* Scroll & hero reveal primitives + pembersihan will-change otomatis via .is-settled */
 .js-motion [data-reveal]{
   opacity:0;
-  transform:translate3d(0,18px,0);
+  transform:translate3d(0,20px,0);
   transition:opacity var(--dur-med) var(--ease-editorial),transform var(--dur-med) var(--ease-editorial);
   transition-delay:var(--d,0ms);
+  will-change:transform,opacity;
 }
 .js-motion [data-reveal].is-visible{
   opacity:1;
   transform:translate3d(0,0,0);
 }
+.js-motion [data-reveal].is-settled{will-change:auto}
+
 .js-motion [data-reveal="mask"]{
   opacity:0;
   transform:translate3d(0,26px,0);
@@ -1005,22 +1031,25 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
              transform var(--dur-slow) var(--ease-editorial),
              clip-path var(--dur-slow) var(--ease-editorial);
   transition-delay:var(--d,0ms);
+  will-change:transform,opacity,clip-path;
 }
 .js-motion [data-reveal="mask"].is-visible{
   opacity:1;
   transform:translate3d(0,0,0);
   clip-path:inset(-0.14em -0.18em -0.18em -0.06em);
 }
-.js-motion [data-reveal="mask"].is-settled{clip-path:none}
+.js-motion [data-reveal="mask"].is-settled{clip-path:none;will-change:auto}
 
+/* Editorial Curtain Wipe untuk Potret Hero & Sampul Detail (950ms, 1.08 -> 1.0) */
 .js-motion [data-reveal="veil"]{
-  opacity:0;
-  clip-path:inset(8% 0 0 0);
-  transform:translate3d(0,var(--py,0px),0) scale(1.06);
-  transition:opacity var(--dur-slow) var(--ease-editorial),
-             clip-path var(--dur-slow) var(--ease-editorial),
+  opacity:.001;
+  clip-path:inset(0 0 100% 0);
+  transform:translate3d(0,var(--py,0px),0) scale(1.08);
+  transition:opacity 440ms var(--ease-editorial),
+             clip-path var(--dur-slow) var(--ease-in-out),
              transform var(--dur-slow) var(--ease-editorial);
   transition-delay:var(--d,0ms);
+  will-change:clip-path,transform,opacity;
 }
 .js-motion [data-reveal="veil"].is-visible{
   opacity:1;
@@ -1028,71 +1057,87 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
   transform:translate3d(0,var(--py,0px),0) scale(1);
 }
 .js-motion [data-reveal="veil"].is-parallax-ready{
-  transition:opacity var(--dur-slow) var(--ease-editorial),clip-path var(--dur-slow) var(--ease-editorial);
+  clip-path:none;will-change:auto;
+  transition:opacity var(--dur-med) var(--ease-editorial);
   transition-delay:0ms;
 }
 
+/* Polaroid Americana: settle reveal + micro-parallax + 3D micro-tilt (+-3deg) */
 .js-motion [data-reveal="polaroid"]{
   opacity:0;
-  transform:translate3d(0,calc(var(--py,0px) + 22px),0) rotate(-2.2deg) scale(.975);
+  transform:perspective(900px) translate3d(0,calc(var(--py,0px) + 22px),0) rotate(-2.2deg) scale(.975);
   transition:opacity var(--dur-slow) var(--ease-editorial),transform var(--dur-slow) var(--ease-editorial);
   transition-delay:var(--d,0ms);
+  will-change:transform,opacity;
 }
 .js-motion [data-reveal="polaroid"].is-visible{
   opacity:1;
-  transform:translate3d(0,var(--py,0px),0) rotate(0deg) scale(1);
+  transform:perspective(900px) translate3d(0,var(--py,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1);
 }
 .js-motion [data-reveal="polaroid"].is-parallax-ready{
-  transition:opacity var(--dur-slow) var(--ease-editorial);
+  will-change:auto;
+  transition:opacity var(--dur-med) var(--ease-editorial);
+  transition-delay:0ms;
+}
+.js-motion [data-reveal="polaroid"].is-tilting{
+  will-change:transform;
+  transition:transform 110ms linear,opacity var(--dur-med) var(--ease-editorial);
+  transition-delay:0ms;
+}
+.js-motion [data-reveal="polaroid"].is-tilt-reset{
+  will-change:transform;
+  transition:transform 620ms var(--ease-editorial),opacity var(--dur-med) var(--ease-editorial);
   transition-delay:0ms;
 }
 
-.js-motion .photo[data-reveal="photo"]{
-  opacity:0;
-  transform:translate3d(0,16px,0);
-  clip-path:inset(0 0 12% 0 round 5px);
-  transition:opacity var(--dur-med) var(--ease-editorial),
-             transform var(--dur-med) var(--ease-editorial),
-             clip-path var(--dur-slow) var(--ease-editorial);
-  transition-delay:var(--d,0ms);
+/* Editorial Curtain Wipe (#070d17) untuk thumbnail kartu proyek (950ms, 1.08 -> 1.0) */
+.js-motion .photo[data-reveal="curtain"]{
+  position:relative;overflow:hidden;
+  opacity:1;transform:none;will-change:auto;
 }
-.js-motion .photo[data-reveal="photo"] img{transform:scale(1.06)}
-.js-motion .photo[data-reveal="photo"].is-visible{
-  opacity:1;
-  transform:translate3d(0,0,0);
-  clip-path:inset(0 0 0 0 round 5px);
+.js-motion .photo[data-reveal="curtain"]::after{
+  content:"";position:absolute;inset:0;z-index:2;background:var(--bg);
+  transform:scaleY(1);transform-origin:top;
+  transition:transform var(--dur-slow) var(--ease-in-out);
+  transition-delay:var(--d,0ms);pointer-events:none;will-change:transform;
 }
-.js-motion .photo[data-reveal="photo"].is-visible img{
-  transform:scale(1);
-  transition:transform var(--dur-slow) var(--ease-editorial);
-  transition-delay:var(--d,0ms);
+.js-motion .photo[data-reveal="curtain"] img{
+  transform:scale(1.08);opacity:.85;
+  transition:transform var(--dur-slow) var(--ease-editorial),opacity var(--dur-med) var(--ease-editorial);
+  transition-delay:var(--d,0ms);will-change:transform,opacity;
 }
-.js-motion .photo[data-reveal="photo"].is-settled{clip-path:none}
-.js-motion .photo[data-reveal="photo"].is-settled img{
-  transition:transform .42s var(--ease-editorial);
+.js-motion .photo[data-reveal="curtain"].is-visible::after{transform:scaleY(0)}
+.js-motion .photo[data-reveal="curtain"].is-visible img{transform:scale(1);opacity:1}
+.js-motion .photo[data-reveal="curtain"].is-settled::after{display:none}
+.js-motion .photo[data-reveal="curtain"].is-settled img{
+  will-change:auto;
+  transition:transform 700ms var(--ease-editorial);
   transition-delay:0ms;
 }
 @media(hover:hover){
-  .js-motion .project-link:hover .photo[data-reveal="photo"].is-visible img,
-  .js-motion .project-link:focus-visible .photo[data-reveal="photo"].is-visible img{
-    transform:scale(1.035);
+  .js-motion .project-link:hover .photo[data-reveal="curtain"].is-visible img,
+  .js-motion .project-link:focus-visible .photo[data-reveal="curtain"].is-visible img{
+    transform:scale(1.04);
+    transition:transform 700ms var(--ease-editorial);
     transition-delay:0ms;
   }
 }
 
 .js-motion .process-steps .step-sep{opacity:0}
-.js-motion .process.is-visible .process-steps .step-sep{opacity:.55;transition-delay:140ms}
+.js-motion .process.is-visible .process-steps .step-sep{opacity:.55;transition-delay:150ms}
 
 /* Magnetic CTA halus (maks +-5px di desktop pointer:fine) */
 [data-magnet].is-visible,[data-magnet]:not([data-reveal]){
   transform:translate3d(var(--mx,0px),var(--my,0px),0);
 }
 [data-magnet].is-magnet{
+  will-change:transform;
   transition:transform 90ms linear,background-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial);
   transition-delay:0ms;
 }
 [data-magnet].is-magnet-reset{
-  transition:transform 420ms var(--ease-editorial),background-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial);
+  will-change:transform;
+  transition:transform 460ms var(--ease-editorial),background-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial);
   transition-delay:0ms;
 }
 
@@ -1102,55 +1147,58 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
 .filter-indicator{
   position:absolute;left:0;top:0;height:2px;width:1px;
   background:var(--ink);transform-origin:left top;pointer-events:none;opacity:0;
-  transition:transform 320ms var(--ease-editorial),opacity var(--dur-fast) var(--ease-editorial);
+  transition:transform 360ms var(--ease-editorial),opacity var(--dur-fast) var(--ease-editorial);
 }
 .filter-indicator.is-ready{opacity:1}
 
-/* Lightbox galeri & transisi slide */
+/* Lightbox galeri: gambar lalu caption berurutan */
 dialog{
   opacity:0;transform:scale(.975) translate3d(0,8px,0);
-  transition:opacity var(--dur-fast) var(--ease-editorial),transform 340ms var(--ease-editorial);
+  transition:opacity var(--dur-fast) var(--ease-editorial),transform 380ms var(--ease-editorial);
 }
 dialog::backdrop{opacity:0;transition:opacity var(--dur-fast) var(--ease-editorial)}
 dialog.is-open{opacity:1;transform:scale(1) translate3d(0,0,0)}
 dialog.is-open::backdrop{opacity:1}
 dialog.is-closing{opacity:0;transform:scale(.98) translate3d(0,6px,0)}
 dialog.is-closing::backdrop{opacity:0}
-.viewport img.slide-open{animation:img-open 340ms var(--ease-editorial)}
-.viewport img.slide-next{animation:slide-next 280ms var(--ease-editorial)}
-.viewport img.slide-prev{animation:slide-prev 280ms var(--ease-editorial)}
-.caption.is-shifting{animation:cap-fade 240ms var(--ease-editorial)}
+.viewport img.slide-open{animation:img-open 420ms var(--ease-editorial) both}
+.viewport img.slide-next{animation:slide-next 340ms var(--ease-editorial) both}
+.viewport img.slide-prev{animation:slide-prev 340ms var(--ease-editorial) both}
+.caption.is-shifting{animation:cap-fade 360ms 75ms var(--ease-editorial) both}
 @keyframes img-open{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
-@keyframes slide-next{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
-@keyframes slide-prev{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
-@keyframes cap-fade{from{opacity:.35;transform:translate3d(0,4px,0)}to{opacity:1;transform:none}}
+@keyframes slide-next{from{opacity:0;transform:translate3d(18px,0,0)}to{opacity:1;transform:none}}
+@keyframes slide-prev{from{opacity:0;transform:translate3d(-18px,0,0)}to{opacity:1;transform:none}}
+@keyframes cap-fade{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
 
-/* Simulasi 5 langkah Absensi Guru */
-.flow-enter-next{animation:flow-next 300ms var(--ease-editorial)}
-.flow-enter-prev{animation:flow-prev 300ms var(--ease-editorial)}
-@keyframes flow-next{from{opacity:0;transform:translate3d(8px,0,0)}to{opacity:1;transform:none}}
-@keyframes flow-prev{from{opacity:0;transform:translate3d(-8px,0,0)}to{opacity:1;transform:none}}
+/* Simulasi 5 langkah Absensi Guru: visual lalu teks berurutan */
+.walk-nav button{transition:color var(--dur-fast) var(--ease-editorial),border-color 300ms var(--ease-editorial),background-color var(--dur-fast) var(--ease-editorial)}
+.flow-enter-next{animation:flow-next 340ms var(--ease-editorial) both}
+.flow-enter-prev{animation:flow-prev 340ms var(--ease-editorial) both}
+.walk-copy [role="status"].flow-enter-next,.walk-copy [role="status"].flow-enter-prev{animation-delay:55ms}
+@keyframes flow-next{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:none}}
+@keyframes flow-prev{from{opacity:0;transform:translate3d(-10px,0,0)}to{opacity:1;transform:none}}
 
 /* Toast feedback salin email/tautan */
 .toast{
   border-radius:4px;z-index:25;
   opacity:0;transform:translate3d(-50%,10px,0) scale(.97);
-  transition:opacity var(--dur-fast) var(--ease-editorial),transform 280ms var(--ease-editorial);
+  transition:opacity var(--dur-fast) var(--ease-editorial),transform 300ms var(--ease-editorial);
 }
 .toast.is-shown{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
 .toast.is-leaving{opacity:0;transform:translate3d(-50%,6px,0) scale(.98)}
 
-/* Reduced motion: matikan semua animasi, transisi, parallax, dan pastikan 100% terlihat */
+/* Reduced motion: matikan seluruh animasi, transisi, tilt, parallax, dan pastikan 100% terlihat */
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
-  *,*:before,*:after{transition:none!important;animation:none!important}
-  .js-motion [data-reveal],.js-motion .photo[data-reveal="photo"],.js-motion .photo[data-reveal="photo"] img,
+  *,*:before,*:after{transition:none!important;animation:none!important;will-change:auto!important}
+  .js-motion [data-reveal],.js-motion .photo[data-reveal="curtain"],.js-motion .photo[data-reveal="curtain"] img,
   .js-motion [data-reveal="mask"],.js-motion [data-reveal="veil"],.js-motion [data-reveal="polaroid"]{
     opacity:1!important;transform:none!important;clip-path:none!important;
   }
+  .js-motion .photo[data-reveal="curtain"]::after{display:none!important}
   .js-motion .block,.js-motion .end,.js-motion .process{border-top-color:rgba(178,197,221,.22)!important;border-block-start-color:rgba(178,197,221,.22)!important}
   .js-motion .block::before,.js-motion .end::before,.js-motion .process::before{transform:scaleX(1)!important}
   .js-motion .process-steps .step-sep{opacity:.55!important}
-  .js-motion body,.js-motion body.is-leaving{opacity:1!important}
+  .js-motion body,.js-motion body.is-leaving,#projects.is-filtering,#updates.is-filtering{opacity:1!important;transform:none!important}
   .scroll-progress{display:none!important}
 }
