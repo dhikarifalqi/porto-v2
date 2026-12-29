@@ -48,7 +48,7 @@
     "title": "Menguji prototipe Pariwisata Ciamis",
     "accent": "Pariwisata Ciamis",
     "summary": "Di Maze, mencari destinasi memakan waktu rata-rata 5 detik. Membaca detailnya menghasilkan lebih banyak salah klik.",
-    "intro": "Saya meminta lima partisipan mencoba lima tugas di Maze. Dua langkah yang berurutan memberi petunjuk tentang bagian mana yang perlu saya periksa lagi.",
+    "intro": "Saya meminta lima partisipan remote mencoba lima tugas di Maze.design. Seluruh tugas mencapai 100% Direct Success dengan Maze Usability Score 71, namun dua langkah yang berurutan memberi petunjuk tentang bagian mana yang perlu saya periksa lagi.",
     "image": "ciamis/ciamis-home.webp",
     "caption": "Cuplikan beranda prototipe Pariwisata Ciamis",
     "section": "Salah klik di Maze",
@@ -106,10 +106,10 @@
     "section": "Alur absensi",
     "steps": [
       "Pilih “Absen Masuk dan Keluar” di beranda.",
-      "Pilih kamera, lalu arahkan kartu ke area pemindaian.",
+      "Pilih kamera, lalu arahkan kartu QR Code ke area pemindaian.",
       "Buka panel Hasil Absen dan periksa jam serta status di riwayat."
     ],
-    "detail": "Alur ini menggambarkan rancangan di Figma.",
+    "detail": "Alur ini menggambarkan rancangan di Figma. Selain alur guru, perancangan juga mencakup tampilan pemantauan untuk Administrator dan Kepala Sekolah.",
     "reflection": "Guru perlu tahu apakah absensinya berhasil dan jam berapa kehadirannya tercatat. Saya menempatkan status terakhir dan riwayat dalam satu panel agar keduanya bisa diperiksa tanpa kembali ke beranda.",
     "views": [
       [

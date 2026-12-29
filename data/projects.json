@@ -137,8 +137,8 @@
       "Metode": "User-Centered Design",
       "Alat": "Figma · Maze"
     },
-    "challenge": "Pada situs yang saya amati pada November 2025, menu berfokus pada informasi instansi. Wisatawan kesulitan menemukan rincian destinasi dan belum bisa mencari tujuan dari beranda.",
-    "approach": "Saya mengamati situs, mewawancarai pengelola, dan menelaah jawaban pengguna. Saya menerjemahkan temuan itu menjadi kebutuhan, menyusun sketsa dan prototipe di Figma, lalu mengujinya dengan Maze dan SUS.",
+    "challenge": "Dari observasi dan wawancara pengelola Dinas Pariwisata (November 2025), situs awal terikat template standar sistem terintegrasi Pemda/Diskominfo sehingga tampil kaku dan berfokus pada informasi instansi. Identitas pariwisata belum menonjol, dan wisatawan belum memiliki pencarian destinasi, peta wisata, maupun kalender event.",
+    "approach": "Saya menerapkan User-Centered Design mulai dari observasi situs, wawancara pengelola, hingga pemetaan kebutuhan wisatawan. Rancangan mencakup 8 halaman utama (Beranda, Destinasi, Event, Akomodasi, Paket Wisata, Galeri, Tentang, dan Kontak) dalam wireframe dan prototipe Figma, lalu diuji menggunakan Maze.design (5 partisipan remote; Direct Success 100%, Maze Usability Score 71) dan SUS.",
     "galleryTitle": "Alur pengunjung",
     "gallery": [
       [
@@ -222,15 +222,15 @@
     ],
     "result": "Hasil pengujian",
     "subtitle": "System Usability Scale (SUS)",
-    "note": "SUS mengukur persepsi kemudahan penggunaan. Evaluasi situs awal dan prototipe melibatkan dua kelompok berbeda.",
+    "note": "SUS mengukur persepsi kemudahan penggunaan: situs awal 47,44 masuk kategori Poor (F) dan prototipe 73,42 masuk kategori Good (B). Kedua evaluasi melibatkan kelompok responden yang berbeda.",
     "metrics": [
       [
         "47,44",
-        "Situs awal · 40 responden"
+        "Situs awal · 40 responden · Poor (F)"
       ],
       [
         "73,42",
-        "Prototipe · 30 responden"
+        "Prototipe · 30 responden · Good (B)"
       ]
     ],
     "badge": "Skripsi",
@@ -268,7 +268,7 @@
     },
     "insights": {
       "title": "Lima tugas di Maze",
-      "lead": "Lima partisipan mencoba prototipe dari jarak jauh. Saya meninjau waktu penyelesaian dan persentase salah klik untuk setiap tugas.",
+      "lead": "5 partisipan remote · Direct Success 100% · Maze Usability Score 71. Saya meninjau waktu penyelesaian rata-rata dan persentase salah klik untuk setiap tugas.",
       "table": [
         [
           "Tugas",
@@ -311,18 +311,18 @@
     "type": "Kerja Praktik",
     "cover": "case-absensi.webp",
     "hero": "case-absensi.webp",
-    "summary": "Merancang alur absensi dan izin guru di MTs Al-Muqowamah.",
-    "intro": "Saya merancang alur absensi dan pengajuan izin untuk guru MTs Al-Muqowamah, dari riset pengguna hingga prototipe Figma.",
+    "summary": "Merancang sistem absensi QR Code dan izin guru untuk 3 peran pengguna di MTs Al-Muqowamah.",
+    "intro": "Saya berperan sebagai UI/UX Designer yang berkolaborasi dengan Front-End Developer dan Back-End Developer untuk merancang sistem absensi guru berbasis QR Code di MTs Al-Muqowamah bagi Administrator, Kepala Sekolah, dan Guru.",
     "action": "Lihat desain",
     "jump": "Coba alur",
     "facts": {
       "Periode": "Mei – Juli 2025",
-      "Peran": "Riset & desain UI/UX",
+      "Peran": "UI/UX Designer (kolaborasi FE & BE)",
       "Metode": "User-Centered Design",
       "Alat": "Figma"
     },
-    "challenge": "Saat tiba di sekolah, guru perlu menemukan menu absen dan memeriksa apakah waktu kehadiran sudah tercatat. Pengajuan izin membutuhkan alur yang berbeda.",
-    "approach": "Saya mengamati rutinitas guru, melakukan wawancara, dan menyebarkan kuesioner. Dari kebutuhan tersebut, saya memetakan langkah pengguna dan menyusun wireframe sebelum merancang prototipe Figma.",
+    "challenge": "Absensi guru di MTs Al-Muqowamah masih dilakukan secara manual di buku ruang guru sehingga rentan salah catat, berisiko hilang, dan membuat rekapitulasi bulanan memakan waktu. Selain itu, guru memerlukan cara praktis untuk memeriksa status kehadiran serta mengajukan izin secara terpisah.",
+    "approach": "Dengan pendekatan User-Centered Design (UCD), saya melakukan observasi langsung, wawancara Kepala Sekolah dan staf, serta kuesioner dan evaluasi prototipe kepada 6 guru MTs Al-Muqowamah. Temuan riset diterjemahkan menjadi alur pengguna, wireframe, dan prototipe Figma untuk 3 level pengguna (Administrator, Kepala Sekolah, dan Guru) sebagai acuan tim Front-End dan Back-End.",
     "galleryTitle": "Layar utama",
     "gallery": [
       [
@@ -334,7 +334,7 @@
       [
         "absensi/beranda.webp",
         "Beranda guru",
-        "Guru bisa langsung memilih absen, membuka kartu, atau mengajukan izin.",
+        "Guru bisa langsung memilih absen QR Code, membuka kartu absen, atau mengajukan izin.",
         "Figma Design"
       ],
       [
@@ -346,13 +346,13 @@
       [
         "absensi/wireframe-absen.webp",
         "Wireframe absensi",
-        "Susunan awal area pemindaian dan panel informasi.",
+        "Susunan awal area pemindaian QR Code dan panel informasi.",
         "Figma Design"
       ],
       [
         "absensi/absen.webp",
         "Absen masuk dan keluar",
-        "Pilih kamera dan arahkan kartu ke area pemindaian.",
+        "Pilih kamera dan arahkan kartu QR Code ke area pemindaian.",
         "Figma Design"
       ],
       [
@@ -374,13 +374,13 @@
       [
         "Menu absen",
         1,
-        "Pilih “Absen Masuk dan Keluar” untuk membuka area pemindaian kartu.",
+        "Pilih “Absen Masuk dan Keluar” untuk membuka area pemindaian kartu QR Code.",
         "Buka pemindai"
       ],
       [
         "Pemindaian",
         4,
-        "Di prototipe, guru memilih kamera dan mengarahkan kartu ke area pemindaian. Di sini pemindaian disimulasikan.",
+        "Di prototipe, guru memilih kamera dan mengarahkan kartu QR Code ke area pemindaian. Di sini pemindaian disimulasikan.",
         "Simulasikan pemindaian"
       ],
       [
@@ -401,14 +401,14 @@
     "heroAlt": "Ekspor desain beranda Absensi Guru dari Figma dalam bingkai lembar kerja.",
     "galleryNote": "Cuplikan Figma Design. Galeri juga memuat wireframe dan rancangan pengajuan izin.",
     "decisions": [
-      "Menaruh tiga tindakan yang sering dibutuhkan di beranda agar guru bisa langsung memilih sesuai keperluan.",
-      "Memisahkan pengajuan izin dari alur absensi agar guru bisa menyertakan alasan dan bukti.",
-      "Menyandingkan status terakhir dengan riwayat agar guru dapat memeriksa waktu absensi."
+      "Menaruh tiga tindakan utama guru (absen QR Code, kartu absen, dan pengajuan izin) di beranda agar mudah dijangkau saat tiba di sekolah.",
+      "Memisahkan alur untuk Administrator, Kepala Sekolah, dan Guru agar pengelolaan data, pemantauan izin, dan absensi harian berjalan terstruktur.",
+      "Menyandingkan status terakhir dengan riwayat agar guru dapat langsung memeriksa waktu absensi."
     ],
-    "limitations": "Kerja praktik ini mencakup riset, pemetaan alur, wireframe, dan prototipe Figma. Simulasi di atas hanya memperagakan rancangan interaksi untuk portofolio.",
+    "limitations": "Peran saya pada kerja praktik ini berfokus penuh pada riset pengguna, pemetaan alur, wireframe, dan prototipe Figma dalam kolaborasi bersama Front-End dan Back-End Developer (tanpa coding maupun implementasi produksi). Dari evaluasi bersama Kepala Sekolah dan 6 guru, tampilan dinilai modern dan cukup intuitif, namun sebagian guru menyarankan penyederhanaan istilah menu spesifik serta panduan penggunaan singkat di awal adaptasi. Simulasi di atas hanya memperagakan rancangan interaksi untuk portofolio.",
     "galleryFormat": "landscape",
     "year": "2025",
-    "highlight": "Observasi · Alur pengguna · Figma",
+    "highlight": "UCD · 3 Peran Pengguna · Figma",
     "preview": [
       1,
       4,
@@ -426,6 +426,24 @@
           1,
           "Desain di Figma",
           "Warna biru menandai tindakan absen. Izin dan kartu absen tetap mudah dijangkau."
+        ]
+      ]
+    },
+    "insights": {
+      "title": "Cakupan tiga peran pengguna",
+      "lead": "Perancangan sistem memisahkan kebutuhan operasional di sekolah ke dalam tiga level pengguna utama.",
+      "rows": [
+        [
+          "Administrator",
+          "Mengelola menu dan hak akses, jam absen, pengaturan hari libur, data guru, serta rekapitulasi dan cetak PDF."
+        ],
+        [
+          "Kepala Sekolah",
+          "Memantau pengajuan izin guru dan meninjau rekap absensi secara berkala."
+        ],
+        [
+          "Guru",
+          "Melakukan absensi masuk dan keluar berbasis QR Code, membuka kartu absen, mengajukan izin beserta bukti, dan memeriksa riwayat kehadiran."
         ]
       ]
     }
