@@ -43,7 +43,7 @@ const accent = (text, last = text.split(' ').pop()) => text.endsWith(last)
   ? escapeHTML(text.slice(0,-last.length)) + '<em>' + escapeHTML(last) + '</em>' : escapeHTML(text);
 const topLink = `<a href="#atas">Kembali ke atas</a>`;
 const backProjects = `<a href="index.html#proyek">${icon('left')} Semua proyek</a>`;
-const cv = `<a href="assets/cv.pdf" download="CV_Ade_Ridwanul_Hamdi.pdf">Unduh CV</a>`;
+const cv = `<a href="assets/cv.pdf" target="_blank" rel="noopener noreferrer">Lihat CV</a>`;
 const share = `<button data-copy="url">Salin tautan ${icon('link')}</button>`;
 const bar = (back, action=cv) => `<nav class="bar" aria-label="Navigasi halaman">${back}<a class="brand" href="index.html">Ade Ridwanul <em>Hamdi</em></a>${action}</nav>`;
 const bottom = back => `<div class="row end">${back}${topLink}</div>`;
