@@ -1,0 +1,137 @@
+[
+  {
+    "id": "kartu-skor",
+    "project": "siapasn",
+    "month": "2026-12",
+    "tag": "Desain produk",
+    "title": "Merancang kartu skor SiapASN 2026",
+    "accent": "SiapASN 2026",
+    "summary": "Bagaimana peserta bisa membagikan skor CAT lewat WhatsApp tanpa mengirim seluruh layar?",
+    "intro": "Saya memilih empat angka untuk kartu hasil CAT. Peserta bisa membagikan total skor sekaligus memperlihatkan bagian tes yang masih perlu dilatih.",
+    "image": "log-siapasn.webp",
+    "caption": "Contoh visual kartu skor dengan data simulasi",
+    "section": "Contoh skor",
+    "metrics": [
+      [
+        "90",
+        "TWK"
+      ],
+      [
+        "135",
+        "TIU"
+      ],
+      [
+        "180",
+        "TKP"
+      ]
+    ],
+    "detail": "Total contoh simulasi 405 dari 550.",
+    "reflection": "Saat kartu dibuka di WhatsApp, skor total perlu terbaca lebih dulu. Saya menyusun tiga nilai di bawahnya dalam urutan yang sama dengan bagian ujian agar peserta mudah memeriksa rinciannya.",
+    "views": [
+      [
+        "Kartu skor",
+        "log-siapasn.webp",
+        "Contoh visual kartu skor dengan data simulasi"
+      ],
+      [
+        "Latihan CAT",
+        "siapasn/latihan.webp",
+        "Pilihan latihan di aplikasi SiapASN"
+      ]
+    ]
+  },
+  {
+    "id": "uji-pariwisata",
+    "project": "ciamis",
+    "month": "2026-05",
+    "tag": "Riset UX",
+    "title": "Menguji prototipe Pariwisata Ciamis",
+    "accent": "Pariwisata Ciamis",
+    "summary": "Di Maze, mencari destinasi memakan waktu rata-rata 5 detik. Membaca detailnya menghasilkan lebih banyak salah klik.",
+    "intro": "Saya meminta lima partisipan mencoba lima tugas di Maze. Dua langkah yang berurutan memberi petunjuk tentang bagian mana yang perlu saya periksa lagi.",
+    "image": "ciamis/ciamis-home.webp",
+    "caption": "Cuplikan beranda prototipe Pariwisata Ciamis",
+    "section": "Salah klik di Maze",
+    "metrics": [
+      [
+        "9,1%",
+        "Cari destinasi"
+      ],
+      [
+        "16,7%",
+        "Buka detail"
+      ]
+    ],
+    "detail": "Waktu rata-rata untuk kedua tugas masing-masing 5,0 dan 7,4 detik. Sumber data dari Tabel 4.4 skripsi.",
+    "reflection": "Membaca detail dan mencari destinasi adalah dua tugas berbeda. Untuk memahami salah klik pada halaman detail, saya ingin menguji lagi bagian yang terlihat bisa ditekan dan memastikan prototipe meresponsnya.",
+    "views": [
+      [
+        "Beranda",
+        "ciamis/ciamis-home.webp",
+        "Cuplikan beranda prototipe Pariwisata Ciamis"
+      ],
+      [
+        "Situs awal",
+        "ciamis/awal.webp",
+        "Beranda saat observasi pada November 2025"
+      ],
+      [
+        "Wireframe",
+        "ciamis/sketsa.webp",
+        "Susunan awal pencarian dan kategori"
+      ],
+      [
+        "Filter",
+        "ciamis/ciamis-destination-directory.webp",
+        "Pencarian dan filter kategori di Figma"
+      ],
+      [
+        "Detail wisata",
+        "ciamis/ciamis-situ-lengkong.webp",
+        "Contoh informasi kunjungan di prototipe Figma"
+      ]
+    ]
+  },
+  {
+    "id": "alur-absensi",
+    "project": "absensi",
+    "month": "2025-07",
+    "tag": "Desain UX",
+    "title": "Memetakan alur absensi guru",
+    "accent": "absensi guru",
+    "summary": "Saya menempatkan pilihan absen di beranda dan merancang cara guru memeriksa riwayatnya.",
+    "intro": "Bagaimana guru tahu absensinya berhasil? Saat kerja praktik di MTs Al-Muqowamah, saya menelusuri langkah dari membuka beranda sampai memeriksa waktu kehadiran.",
+    "image": "absensi/beranda.webp",
+    "caption": "Beranda guru di Figma",
+    "section": "Alur absensi",
+    "steps": [
+      "Pilih “Absen Masuk dan Keluar” di beranda.",
+      "Pilih kamera, lalu arahkan kartu ke area pemindaian.",
+      "Buka panel Hasil Absen dan periksa jam serta status di riwayat."
+    ],
+    "detail": "Alur ini menggambarkan rancangan di Figma.",
+    "reflection": "Guru perlu tahu apakah absensinya berhasil dan jam berapa kehadirannya tercatat. Saya menempatkan status terakhir dan riwayat dalam satu panel agar keduanya bisa diperiksa tanpa kembali ke beranda.",
+    "views": [
+      [
+        "Desain",
+        "absensi/beranda.webp",
+        "Beranda guru dengan tiga tindakan utama"
+      ],
+      [
+        "Pemindaian",
+        "absensi/absen.webp",
+        "Layar pemindaian kartu dan pilihan kamera di Figma"
+      ],
+      [
+        "Hasil absen",
+        "absensi/hasil.webp",
+        "Status terakhir dan riwayat absensi"
+      ],
+      [
+        "Wireframe",
+        "absensi/wireframe-beranda.webp",
+        "Susunan awal tindakan dan ringkasan bulanan"
+      ]
+    ]
+  }
+]

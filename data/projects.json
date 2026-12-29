@@ -1,0 +1,433 @@
+[
+  {
+    "id": "siapasn",
+    "title": "SiapASN 2026",
+    "category": "Web App",
+    "type": "Produk digital",
+    "cover": "siapasn.webp",
+    "hero": "case-siapasn.webp",
+    "summary": "Aplikasi latihan CAT CPNS dan perbandingan formasi dalam satu tempat.",
+    "intro": "Dari memilih formasi hingga mencoba ujian CAT, pelamar bisa menyiapkan keduanya di satu tempat.",
+    "action": "Buka aplikasi",
+    "url": "https://siapasn.up.railway.app/",
+    "jump": "Fitur",
+    "facts": {
+      "Tahun": "2026",
+      "Peran": "Desain & pengembangan",
+      "Penyimpanan": "Lokal di peramban",
+      "Hosting": "Railway"
+    },
+    "challenge": "Pelamar perlu membandingkan syarat dan kuota sebelum menentukan pilihan. Saat berlatih di komputer bersama, bagaimana mereka bisa melanjutkan latihan tanpa mencampur riwayat?",
+    "approach": "Saya merancang dan membangun dua alur yang saling melengkapi. Pelamar menyandingkan formasi di direktori, lalu memilih profil untuk berlatih dan meninjau hasil simulasi.",
+    "galleryTitle": "Fitur utama",
+    "gallery": [
+      [
+        "siapasn/direktori.webp",
+        "Direktori formasi",
+        "Cari dan bandingkan formasi CPNS.",
+        "Aplikasi SiapASN"
+      ],
+      [
+        "siapasn/latihan.webp",
+        "Latihan CAT",
+        "Pilih latihan berdasarkan penguasaan materi.",
+        "Aplikasi SiapASN"
+      ],
+      [
+        "siapasn/banding.webp",
+        "Bandingkan formasi",
+        "Lihat unit, kuota, dan persyaratan berdampingan.",
+        "Aplikasi SiapASN"
+      ],
+      [
+        "siapasn/pilihan.webp",
+        "Memilih formasi",
+        "Dua pilihan tetap terlihat saat menelusuri direktori.",
+        "Aplikasi SiapASN"
+      ],
+      [
+        "siapasn/kartu.webp",
+        "Kartu belajar",
+        "Coba ingat jawabannya sebelum membuka pembahasan.",
+        "Aplikasi SiapASN"
+      ],
+      [
+        "siapasn/privasi.webp",
+        "Privasi",
+        "Lihat cara aplikasi menyimpan progres.",
+        "Aplikasi SiapASN"
+      ]
+    ],
+    "result": "Materi latihan",
+    "note": "Peserta bisa berlatih dengan soal CAT atau membuka kartu belajar untuk menguji ingatan sebelum melihat jawabannya.",
+    "metrics": [
+      [
+        "820",
+        "Soal CAT"
+      ],
+      [
+        "183",
+        "Kartu belajar"
+      ]
+    ],
+    "links": {
+      "Latihan CAT": "https://siapasn.up.railway.app/cat",
+      "Kebijakan privasi": "https://siapasn.up.railway.app/privacy"
+    },
+    "heroAlt": "Direktori formasi SiapASN 2026 dalam bingkai laptop.",
+    "jumpTarget": "galeri",
+    "galleryNote": "Tangkapan layar aplikasi. Buka galeri untuk melihat pilihan formasi, kartu belajar, dan pengaturan privasi.",
+    "galleryFormat": "landscape",
+    "decisions": [
+      "Saya mempertahankan pilihan saat pencarian berubah. Pelamar bisa membandingkan dua atau tiga formasi tanpa membuka ulang daftar.",
+      "Kartu belajar membantu peserta mengulang satu konsep. Simulasi CAT memakai batas waktu untuk melatih ritme mengerjakan ujian.",
+      "Pada kartu hasil, saya meletakkan skor total di atas rincian TWK, TIU, dan TKP agar ringkas saat dibagikan melalui WhatsApp."
+    ],
+    "limitations": "Jika data peramban dihapus, progres lokal bisa hilang. Peserta perlu menyimpan cadangan sebelum menghapus data atau berganti perangkat. Angka formasi pada gambar mengikuti waktu dokumentasi.",
+    "year": "2026",
+    "quickLink": "Coba aplikasi",
+    "highlight": "820 soal CAT · 183 kartu belajar",
+    "comparison": {
+      "title": "Dari daftar ke pilihan",
+      "items": [
+        [
+          3,
+          "Pilih formasi",
+          "Dua pilihan tetap terlihat saat kandidat menelusuri hasil lain."
+        ],
+        [
+          2,
+          "Bandingkan syarat",
+          "Unit, kuota, dan syarat tampil sejajar agar mudah diperiksa."
+        ]
+      ]
+    },
+    "insights": {
+      "title": "Menyimpan progres tanpa akun",
+      "rows": [
+        [
+          "Data publik",
+          "Server menyediakan katalog formasi, pengaturan latihan, dan bank soal. Saya menjalankan aplikasi web di Railway."
+        ],
+        [
+          "Data pribadi",
+          "Setiap profil memiliki riwayat latihan sendiri di peramban. Peserta bisa langsung mulai tanpa membuat akun daring."
+        ],
+        [
+          "Pindah perangkat",
+          "Penyimpanan lokal memudahkan akses awal, tetapi progres tidak tersinkron otomatis. Cadangan JSON memungkinkan peserta memulihkannya di perangkat lain."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ciamis",
+    "title": "Pariwisata Ciamis",
+    "category": "UI/UX",
+    "type": "Skripsi",
+    "cover": "ciamis.webp",
+    "hero": "case-ciamis.webp",
+    "summary": "Menata ulang pencarian destinasi di situs Dinas Pariwisata Kabupaten Ciamis.",
+    "intro": "Saya merancang ulang situs Dinas Pariwisata Kabupaten Ciamis agar wisatawan lebih mudah merencanakan kunjungan.",
+    "action": "Lihat desain",
+    "jump": "Hasil uji",
+    "facts": {
+      "Periode": "Nov 2025 – Mei 2026",
+      "Peran": "Riset & desain UI/UX",
+      "Metode": "User-Centered Design",
+      "Alat": "Figma · Maze"
+    },
+    "challenge": "Pada situs yang saya amati pada November 2025, menu berfokus pada informasi instansi. Wisatawan kesulitan menemukan rincian destinasi dan belum bisa mencari tujuan dari beranda.",
+    "approach": "Saya mengamati situs, mewawancarai pengelola, dan menelaah jawaban pengguna. Saya menerjemahkan temuan itu menjadi kebutuhan, menyusun sketsa dan prototipe di Figma, lalu mengujinya dengan Maze dan SUS.",
+    "galleryTitle": "Alur pengunjung",
+    "gallery": [
+      [
+        "ciamis/ciamis-home.webp",
+        "Beranda",
+        "Pencarian dan kategori wisata di beranda.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-destination-directory.webp",
+        "Filter destinasi",
+        "Kolom pencarian dan filter kategori.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-situ-lengkong.webp",
+        "Detail wisata",
+        "Tiket, jam buka, dan lokasi dalam satu halaman.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-accommodation-directory.webp",
+        "Daftar akomodasi",
+        "Pilihan tempat menginap.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-astana-gede.webp",
+        "Astana Gede",
+        "Informasi kunjungan dan foto.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-curug-panganten.webp",
+        "Curug Panganten",
+        "Tampilan detail wisata alam.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-doi-hotel-resto.webp",
+        "Doi Hotel & Resto",
+        "Informasi dan fasilitas akomodasi.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-festival-budaya.webp",
+        "Festival budaya",
+        "Rincian acara budaya.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-food-festival.webp",
+        "Festival kuliner",
+        "Rincian acara kuliner.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-grand-hotel.webp",
+        "Grand Hotel",
+        "Detail kamar dan fasilitas.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/ciamis-green-valley-hotel.webp",
+        "Green Valley Hotel",
+        "Informasi penginapan dan galeri foto.",
+        "Cuplikan Figma"
+      ],
+      [
+        "ciamis/awal.webp",
+        "Situs awal",
+        "Beranda pada saat observasi, November 2025.",
+        "Skripsi · Lampiran 2"
+      ],
+      [
+        "ciamis/sketsa.webp",
+        "Wireframe beranda",
+        "Susunan pencarian, kategori, dan destinasi unggulan.",
+        "Skripsi · Gambar 4.2"
+      ]
+    ],
+    "result": "Hasil pengujian",
+    "subtitle": "System Usability Scale (SUS)",
+    "note": "SUS mengukur persepsi kemudahan penggunaan. Evaluasi situs awal dan prototipe melibatkan dua kelompok berbeda.",
+    "metrics": [
+      [
+        "47,44",
+        "Situs awal · 40 responden"
+      ],
+      [
+        "73,42",
+        "Prototipe · 30 responden"
+      ]
+    ],
+    "badge": "Skripsi",
+    "jumpTarget": "hasil",
+    "heroAlt": "Beranda rancangan Pariwisata Ciamis dalam bingkai laptop.",
+    "decisions": [
+      "Navigasi sulit dipahami. Saya memakai nama tujuan seperti Destinasi, Event, dan Akomodasi di setiap halaman.",
+      "Pengunjung belum bisa mencari tujuan langsung. Saya menempatkan kolom pencarian di beranda dan filter kategori pada daftar destinasi.",
+      "Informasi kunjungan tersebar. Saya mengelompokkan tiket, jam buka, lokasi, dan tautan peta dalam satu panel."
+    ],
+    "limitations": "Selisih skor menggambarkan dua evaluasi terpisah. Hasil ini tidak membuktikan perubahan pada orang yang sama. Kontribusi saya berakhir pada prototipe, pengujian, dan rekomendasi untuk dinas.",
+    "year": "2025–2026",
+    "galleryFormat": "landscape",
+    "galleryNote": "Cuplikan prototipe Figma. Foto dan harga merupakan contoh. Galeri juga memuat dokumentasi situs awal dan wireframe dari skripsi.",
+    "highlight": "SUS 47,44 dan 73,42 · Kelompok berbeda",
+    "comparison": {
+      "title": "Perubahan beranda",
+      "items": [
+        [
+          11,
+          "Situs awal",
+          "Menu berisi profil, informasi, dokumen, dan pengaduan."
+        ],
+        [
+          12,
+          "Wireframe",
+          "Pencarian dipindahkan ke bagian utama, diikuti kategori wisata."
+        ],
+        [
+          0,
+          "Prototipe",
+          "Wisatawan bisa mengetik tujuan atau memilih kategori dari beranda."
+        ]
+      ]
+    },
+    "insights": {
+      "title": "Lima tugas di Maze",
+      "lead": "Lima partisipan mencoba prototipe dari jarak jauh. Saya meninjau waktu penyelesaian dan persentase salah klik untuk setiap tugas.",
+      "table": [
+        [
+          "Tugas",
+          "Waktu rata-rata",
+          "Salah klik"
+        ],
+        [
+          "Menjelajahi semua halaman",
+          "17,3 detik",
+          "17,0%"
+        ],
+        [
+          "Mencari destinasi",
+          "5,0 detik",
+          "9,1%"
+        ],
+        [
+          "Membaca detail destinasi",
+          "7,4 detik",
+          "16,7%"
+        ],
+        [
+          "Mencari informasi acara",
+          "8,1 detik",
+          "12,5%"
+        ],
+        [
+          "Mencari akomodasi",
+          "10,6 detik",
+          "2,4%"
+        ]
+      ],
+      "source": "Skripsi, Tabel 4.3 dan 4.4 · Pengujian prototipe dengan Maze"
+    }
+  },
+  {
+    "id": "absensi",
+    "title": "Absensi Guru",
+    "category": "UI/UX",
+    "type": "Kerja Praktik",
+    "cover": "case-absensi.webp",
+    "hero": "case-absensi.webp",
+    "summary": "Merancang alur absensi dan izin guru di MTs Al-Muqowamah.",
+    "intro": "Saya merancang alur absensi dan pengajuan izin untuk guru MTs Al-Muqowamah, dari riset pengguna hingga prototipe Figma.",
+    "action": "Lihat desain",
+    "jump": "Coba alur",
+    "facts": {
+      "Periode": "Mei – Juli 2025",
+      "Peran": "Riset & desain UI/UX",
+      "Metode": "User-Centered Design",
+      "Alat": "Figma"
+    },
+    "challenge": "Saat tiba di sekolah, guru perlu menemukan menu absen dan memeriksa apakah waktu kehadiran sudah tercatat. Pengajuan izin membutuhkan alur yang berbeda.",
+    "approach": "Saya mengamati rutinitas guru, melakukan wawancara, dan menyebarkan kuesioner. Dari kebutuhan tersebut, saya memetakan langkah pengguna dan menyusun wireframe sebelum merancang prototipe Figma.",
+    "galleryTitle": "Layar utama",
+    "gallery": [
+      [
+        "absensi/wireframe-beranda.webp",
+        "Wireframe",
+        "Tiga tindakan utama dikelompokkan di atas ringkasan bulanan.",
+        "Figma Design"
+      ],
+      [
+        "absensi/beranda.webp",
+        "Beranda guru",
+        "Guru bisa langsung memilih absen, membuka kartu, atau mengajukan izin.",
+        "Figma Design"
+      ],
+      [
+        "absensi/izin.webp",
+        "Formulir izin",
+        "Alasan, tanggal, bukti, dan keterangan ada dalam satu formulir.",
+        "Figma Design"
+      ],
+      [
+        "absensi/wireframe-absen.webp",
+        "Wireframe absensi",
+        "Susunan awal area pemindaian dan panel informasi.",
+        "Figma Design"
+      ],
+      [
+        "absensi/absen.webp",
+        "Absen masuk dan keluar",
+        "Pilih kamera dan arahkan kartu ke area pemindaian.",
+        "Figma Design"
+      ],
+      [
+        "absensi/hasil.webp",
+        "Hasil absen",
+        "Periksa jam dan status setiap catatan.",
+        "Figma Design"
+      ]
+    ],
+    "result": "Simulasi absensi",
+    "note": "Ikuti alur dari desain Figma. Simulasi ini memakai data contoh, tanpa mengakses kamera atau menyimpan kehadiran.",
+    "demo": [
+      [
+        "Beranda",
+        1,
+        "Guru membuka beranda dan melihat tiga tindakan utama.",
+        "Pilih menu absen"
+      ],
+      [
+        "Menu absen",
+        1,
+        "Pilih “Absen Masuk dan Keluar” untuk membuka area pemindaian kartu.",
+        "Buka pemindai"
+      ],
+      [
+        "Pemindaian",
+        4,
+        "Di prototipe, guru memilih kamera dan mengarahkan kartu ke area pemindaian. Di sini pemindaian disimulasikan.",
+        "Simulasikan pemindaian"
+      ],
+      [
+        "Hasil absen",
+        5,
+        "Pada contoh ini, catatan pukul 08.00 berstatus Berhasil. Guru dapat memeriksa jam yang tersimpan.",
+        "Periksa riwayat"
+      ],
+      [
+        "Riwayat",
+        5,
+        "Guru meninjau catatan lain di panel yang sama. Jam pada gambar merupakan data contoh rancangan.",
+        "Ulangi simulasi"
+      ]
+    ],
+    "badge": "Kerja Praktik",
+    "jumpTarget": "hasil",
+    "heroAlt": "Ekspor desain beranda Absensi Guru dari Figma dalam bingkai lembar kerja.",
+    "galleryNote": "Cuplikan Figma Design. Galeri juga memuat wireframe dan rancangan pengajuan izin.",
+    "decisions": [
+      "Menaruh tiga tindakan yang sering dibutuhkan di beranda agar guru bisa langsung memilih sesuai keperluan.",
+      "Memisahkan pengajuan izin dari alur absensi agar guru bisa menyertakan alasan dan bukti.",
+      "Menyandingkan status terakhir dengan riwayat agar guru dapat memeriksa waktu absensi."
+    ],
+    "limitations": "Kerja praktik ini mencakup riset, pemetaan alur, wireframe, dan prototipe Figma. Simulasi di atas hanya memperagakan rancangan interaksi untuk portofolio.",
+    "galleryFormat": "landscape",
+    "year": "2025",
+    "highlight": "Observasi · Alur pengguna · Figma",
+    "preview": [
+      1,
+      4,
+      5
+    ],
+    "comparison": {
+      "title": "Dari sketsa ke beranda",
+      "items": [
+        [
+          0,
+          "Wireframe",
+          "Saya menempatkan tiga tindakan utama sebelum ringkasan bulanan."
+        ],
+        [
+          1,
+          "Desain di Figma",
+          "Warna biru menandai tindakan absen. Izin dan kartu absen tetap mudah dijangkau."
+        ]
+      ]
+    }
+  }
+]
