@@ -9,6 +9,8 @@
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',Arial,sans-serif;
   --nav:clamp(18px,1.65vw,23px);--text:clamp(16px,1.33vw,18px);
   --margin:clamp(22px,3.8vw,56px);--space:clamp(24px,2.9vw,42px);
+  --ease-editorial:cubic-bezier(0.22,1,0.36,1);
+  --dur-fast:240ms;--dur-med:520ms;--dur-slow:820ms;
   scroll-behavior:smooth;scroll-padding-top:12px;
 }
 *{box-sizing:border-box}
@@ -418,13 +420,9 @@ button:disabled{opacity:.5;cursor:default}
   .related img{object-position:center}
 }
 @media(min-width:960px) and (prefers-reduced-motion:no-preference){
-  #menu a:after{transition:transform .22s ease}
-  .entry-art img{transition:transform .35s ease}
+  #menu a:after{transition:transform var(--dur-fast) var(--ease-editorial)}
+  .entry-art img{transition:transform .38s var(--ease-editorial)}
   .entry:hover .entry-art img{transform:scale(1.035)}
-  .intro{animation:intro-in .46s ease-out}
-  .project-link,.figure .sheet img{animation:enter-in .25s ease-out}
-  @keyframes intro-in{from{opacity:.7;transform:translateY(7px)}}
-  @keyframes enter-in{from{opacity:.76}}
 }
 
 /* Tema 39 Original · V2.4 */
@@ -527,9 +525,8 @@ button:disabled{opacity:.5;cursor:default}
   .walk-body{grid-template-columns:50% 1fr}
 }
 @media(min-width:960px) and (prefers-reduced-motion:no-preference){
-  .magnify,.walk-nav button,.live{transition:background .2s,color .2s,border-color .2s}
+  .magnify,.walk-nav button,.live{transition:background var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial),border-color var(--dur-fast) var(--ease-editorial)}
   .walk-image:hover .magnify,.preview:hover .magnify{background:var(--ink);color:var(--bg)}
-  .snapshot img,.walk-copy [role=status],dialog[open]{animation:enter-in .2s ease-out}
 }
 @media(max-width:959px){
   .walk-body,.group-2{display:block}
@@ -938,4 +935,222 @@ h1 em,.journal h1 em{line-height:1.04;font-size:1.08em}
   .entry:hover>div{transform:translateX(4px)}
   .entry:hover h3{color:#d8e3f2}
   .entry:hover .entry-cue{opacity:1;transform:translateX(0)}
+}
+
+/* ==================== Editorial Cinematic Motion (GPU-only) ==================== */
+.scroll-progress{
+  position:fixed;top:0;left:0;right:0;height:1.5px;z-index:20;pointer-events:none;
+  background:linear-gradient(90deg,rgba(248,245,237,.42),var(--ink));
+  transform-origin:left;transform:scaleX(0);will-change:transform;
+}
+#proyek{background:var(--bg);position:relative;z-index:1}
+@media(min-width:768px){
+  .process-steps{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 .65em}
+  .process-steps .step{display:inline-block}
+  .process-steps .step-sep{display:inline-block;color:var(--sub);opacity:.55;transition:opacity var(--dur-med) var(--ease-editorial)}
+}
+@media(min-width:960px){
+  .mast{transition:background-color var(--dur-fast) var(--ease-editorial)}
+  .mast::before{
+    position:absolute;content:"";inset:0 calc(-1 * var(--margin));z-index:-1;
+    background:rgba(7,13,23,0);
+    backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);
+    box-shadow:0 1px 0 transparent;
+    transition:background-color var(--dur-fast) var(--ease-editorial),
+               backdrop-filter var(--dur-fast) var(--ease-editorial),
+               -webkit-backdrop-filter var(--dur-fast) var(--ease-editorial),
+               box-shadow var(--dur-fast) var(--ease-editorial);
+    pointer-events:none;
+  }
+  .mast.scrolled{background:transparent;box-shadow:none}
+  .mast.scrolled::before{
+    background:rgba(7,13,23,.78);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 1px 0 #b2c5dd38;
+  }
+}
+.bar{transition:background-color var(--dur-fast) var(--ease-editorial),border-color var(--dur-fast) var(--ease-editorial)}
+.bar.scrolled{background:rgba(7,13,23,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:#b2c5dd38}
+
+/* Page transition ringan + aman bfcache */
+.js-motion body{animation:page-in 260ms var(--ease-editorial) both;transition:opacity 180ms var(--ease-editorial)}
+.js-motion body.is-leaving{opacity:0}
+@keyframes page-in{from{opacity:0}to{opacity:1}}
+
+/* Hairline section divider draw kiri ke kanan */
+.js-motion .block,.js-motion .end,.js-motion .process{position:relative;border-top-color:transparent;border-block-start-color:transparent}
+.js-motion .block::before,.js-motion .end::before,.js-motion .process::before{
+  content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
+  background:#b2c5dd38;transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur-slow) var(--ease-editorial);pointer-events:none;
+}
+.js-motion .block.is-visible::before,.js-motion .end.is-visible::before,.js-motion .process.is-visible::before{transform:scaleX(1)}
+
+/* Scroll & hero reveal primitives (progressive enhancement di bawah .js-motion) */
+.js-motion [data-reveal]{
+  opacity:0;
+  transform:translate3d(0,18px,0);
+  transition:opacity var(--dur-med) var(--ease-editorial),transform var(--dur-med) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion [data-reveal].is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+}
+.js-motion [data-reveal="mask"]{
+  opacity:0;
+  transform:translate3d(0,26px,0);
+  clip-path:inset(-0.14em -0.18em 100% -0.06em);
+  transition:opacity var(--dur-slow) var(--ease-editorial),
+             transform var(--dur-slow) var(--ease-editorial),
+             clip-path var(--dur-slow) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion [data-reveal="mask"].is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  clip-path:inset(-0.14em -0.18em -0.18em -0.06em);
+}
+.js-motion [data-reveal="mask"].is-settled{clip-path:none}
+
+.js-motion [data-reveal="veil"]{
+  opacity:0;
+  clip-path:inset(8% 0 0 0);
+  transform:translate3d(0,var(--py,0px),0) scale(1.06);
+  transition:opacity var(--dur-slow) var(--ease-editorial),
+             clip-path var(--dur-slow) var(--ease-editorial),
+             transform var(--dur-slow) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion [data-reveal="veil"].is-visible{
+  opacity:1;
+  clip-path:inset(0 0 0 0);
+  transform:translate3d(0,var(--py,0px),0) scale(1);
+}
+.js-motion [data-reveal="veil"].is-parallax-ready{
+  transition:opacity var(--dur-slow) var(--ease-editorial),clip-path var(--dur-slow) var(--ease-editorial);
+  transition-delay:0ms;
+}
+
+.js-motion [data-reveal="polaroid"]{
+  opacity:0;
+  transform:translate3d(0,calc(var(--py,0px) + 22px),0) rotate(-2.2deg) scale(.975);
+  transition:opacity var(--dur-slow) var(--ease-editorial),transform var(--dur-slow) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion [data-reveal="polaroid"].is-visible{
+  opacity:1;
+  transform:translate3d(0,var(--py,0px),0) rotate(0deg) scale(1);
+}
+.js-motion [data-reveal="polaroid"].is-parallax-ready{
+  transition:opacity var(--dur-slow) var(--ease-editorial);
+  transition-delay:0ms;
+}
+
+.js-motion .photo[data-reveal="photo"]{
+  opacity:0;
+  transform:translate3d(0,16px,0);
+  clip-path:inset(0 0 12% 0 round 5px);
+  transition:opacity var(--dur-med) var(--ease-editorial),
+             transform var(--dur-med) var(--ease-editorial),
+             clip-path var(--dur-slow) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion .photo[data-reveal="photo"] img{transform:scale(1.06)}
+.js-motion .photo[data-reveal="photo"].is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  clip-path:inset(0 0 0 0 round 5px);
+}
+.js-motion .photo[data-reveal="photo"].is-visible img{
+  transform:scale(1);
+  transition:transform var(--dur-slow) var(--ease-editorial);
+  transition-delay:var(--d,0ms);
+}
+.js-motion .photo[data-reveal="photo"].is-settled{clip-path:none}
+.js-motion .photo[data-reveal="photo"].is-settled img{
+  transition:transform .42s var(--ease-editorial);
+  transition-delay:0ms;
+}
+@media(hover:hover){
+  .js-motion .project-link:hover .photo[data-reveal="photo"].is-visible img,
+  .js-motion .project-link:focus-visible .photo[data-reveal="photo"].is-visible img{
+    transform:scale(1.035);
+    transition-delay:0ms;
+  }
+}
+
+.js-motion .process-steps .step-sep{opacity:0}
+.js-motion .process.is-visible .process-steps .step-sep{opacity:.55;transition-delay:140ms}
+
+/* Magnetic CTA halus (maks +-5px di desktop pointer:fine) */
+[data-magnet].is-visible,[data-magnet]:not([data-reveal]){
+  transform:translate3d(var(--mx,0px),var(--my,0px),0);
+}
+[data-magnet].is-magnet{
+  transition:transform 90ms linear,background-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial);
+  transition-delay:0ms;
+}
+[data-magnet].is-magnet-reset{
+  transition:transform 420ms var(--ease-editorial),background-color var(--dur-fast) var(--ease-editorial),color var(--dur-fast) var(--ease-editorial);
+  transition-delay:0ms;
+}
+
+/* Sliding indicator pada filter proyek & arsip */
+.filters{position:relative}
+.filters.has-indicator button[aria-pressed=true]:after{opacity:0}
+.filter-indicator{
+  position:absolute;left:0;top:0;height:2px;width:1px;
+  background:var(--ink);transform-origin:left top;pointer-events:none;opacity:0;
+  transition:transform 320ms var(--ease-editorial),opacity var(--dur-fast) var(--ease-editorial);
+}
+.filter-indicator.is-ready{opacity:1}
+
+/* Lightbox galeri & transisi slide */
+dialog{
+  opacity:0;transform:scale(.975) translate3d(0,8px,0);
+  transition:opacity var(--dur-fast) var(--ease-editorial),transform 340ms var(--ease-editorial);
+}
+dialog::backdrop{opacity:0;transition:opacity var(--dur-fast) var(--ease-editorial)}
+dialog.is-open{opacity:1;transform:scale(1) translate3d(0,0,0)}
+dialog.is-open::backdrop{opacity:1}
+dialog.is-closing{opacity:0;transform:scale(.98) translate3d(0,6px,0)}
+dialog.is-closing::backdrop{opacity:0}
+.viewport img.slide-open{animation:img-open 340ms var(--ease-editorial)}
+.viewport img.slide-next{animation:slide-next 280ms var(--ease-editorial)}
+.viewport img.slide-prev{animation:slide-prev 280ms var(--ease-editorial)}
+.caption.is-shifting{animation:cap-fade 240ms var(--ease-editorial)}
+@keyframes img-open{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
+@keyframes slide-next{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
+@keyframes slide-prev{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
+@keyframes cap-fade{from{opacity:.35;transform:translate3d(0,4px,0)}to{opacity:1;transform:none}}
+
+/* Simulasi 5 langkah Absensi Guru */
+.flow-enter-next{animation:flow-next 300ms var(--ease-editorial)}
+.flow-enter-prev{animation:flow-prev 300ms var(--ease-editorial)}
+@keyframes flow-next{from{opacity:0;transform:translate3d(8px,0,0)}to{opacity:1;transform:none}}
+@keyframes flow-prev{from{opacity:0;transform:translate3d(-8px,0,0)}to{opacity:1;transform:none}}
+
+/* Toast feedback salin email/tautan */
+.toast{
+  border-radius:4px;z-index:25;
+  opacity:0;transform:translate3d(-50%,10px,0) scale(.97);
+  transition:opacity var(--dur-fast) var(--ease-editorial),transform 280ms var(--ease-editorial);
+}
+.toast.is-shown{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
+.toast.is-leaving{opacity:0;transform:translate3d(-50%,6px,0) scale(.98)}
+
+/* Reduced motion: matikan semua animasi, transisi, parallax, dan pastikan 100% terlihat */
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  *,*:before,*:after{transition:none!important;animation:none!important}
+  .js-motion [data-reveal],.js-motion .photo[data-reveal="photo"],.js-motion .photo[data-reveal="photo"] img,
+  .js-motion [data-reveal="mask"],.js-motion [data-reveal="veil"],.js-motion [data-reveal="polaroid"]{
+    opacity:1!important;transform:none!important;clip-path:none!important;
+  }
+  .js-motion .block,.js-motion .end,.js-motion .process{border-top-color:rgba(178,197,221,.22)!important;border-block-start-color:rgba(178,197,221,.22)!important}
+  .js-motion .block::before,.js-motion .end::before,.js-motion .process::before{transform:scaleX(1)!important}
+  .js-motion .process-steps .step-sep{opacity:.55!important}
+  .js-motion body,.js-motion body.is-leaving{opacity:1!important}
+  .scroll-progress{display:none!important}
 }

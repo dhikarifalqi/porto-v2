@@ -107,3 +107,25 @@ Prinsip utama: **dilarang menempelkan panah dekoratif (`→`, `↗`, `↓`, `↑
 - Simpan seluruh gambar di `assets/` dalam format `.webp` terkompresi dengan dimensi yang jelas agar tidak memicu layout shift.
 - Pertahankan struktur grid 2×2 desktop pada `<dl class="tools">`, grid 3 kolom desktop pada `.tiles`, serta aturan breakpoint `960px`, `768px`, dan `365px`.
 - Setelah menambah atau mengubah konten, uji kembali pada lebar `1440px`, `820px`, `390px`, dan `360px` untuk memastikan nol horizontal overflow dan target sentuh minimal `44px × 44px`.
+
+## 6. Motion System (Editorial Cinematic Motion)
+
+Seluruh animasi dibangun murni dengan CSS3 modern + Vanilla JS tanpa library eksternal (tanpa GSAP, AOS, Framer, dll.), diaktifkan secara progresif lewat class `js-motion` pada `<html>` agar konten tetap tampil 100% jika JavaScript gagal atau `prefers-reduced-motion: reduce` aktif.
+
+### Token Motion (`:root` di `style.css`)
+
+| Token | Nilai | Peran |
+| :--- | :--- | :--- |
+| `--ease-editorial` | `cubic-bezier(0.22, 1, 0.36, 1)` | Kurva utama seluruh reveal, hover, transisi, dan return spring |
+| `--dur-fast` | `240ms` | Mikro-interaksi, hairline underline, navbar frosted scroll, toast |
+| `--dur-med` | `520ms` | Scroll reveal kartu, daftar, metrik, dan langkah `Cara kerja` |
+| `--dur-slow` | `820ms` | Masked heading reveal, veil potret hero, polaroid settle, hairline divider |
+
+### Aturan Performa & Batasan Anti-Animasi Berlebihan
+- **GPU-only (60fps):** hanya menganimasikan `transform`, `opacity`, dan `clip-path`. Dilarang menganimasikan properti layout (`width`, `height`, `top`, `left`, `margin`).
+- **Anti-terpotong huruf italic:** masked slide-up heading memakai `clip-path` dengan inset negatif lega lalu dilepas ke `clip-path: none` setelah selesai (`.is-settled`), bukan `overflow: hidden` permanen.
+- **Anti-stuck `opacity: 0`:** `IntersectionObserver` selalu di-observasi ulang setelah render dinamis (proyek, filter, studi kasus, catatan), dilengkapi viewport scan dan failsafe akhir halaman.
+- **Karakter tenang & presisi:** dilarang memakai bounce berlebihan, spin, shake, glow/neon, atau partikel.
+- **Batas gerak halus:** micro-parallax rAF dibatasi maksimal `±14px` (khusus desktop `min-width: 960px` & `pointer: fine`), magnetic CTA dibatasi maksimal `±5px`, dan page transition internal dibatasi `180ms` dengan reset `pageshow` (aman bfcache) tanpa mencegat tautan `target="_blank"`, `mailto:`, `#`, atau klik modifier.
+- **Reduced Motion:** pada `@media (prefers-reduced-motion: reduce)`, seluruh animasi, transisi, parallax, dan progress bar dinonaktifkan serta seluruh elemen langsung tampil pada `opacity: 1; transform: none; clip-path: none`.
+

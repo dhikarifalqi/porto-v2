@@ -49,6 +49,257 @@ const bar = (back, action=cv) => `<nav class="bar" aria-label="Navigasi halaman"
 const bottom = back => `<div class="row end">${back}${topLink}</div>`;
 const metrics = items => items ? `<dl class="metrics">${items.map(([v,k]) => `<div><dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd></div>`).join('')}</dl>` : '';
 let projects, notes, gallery = [];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const fineDesktop = matchMedia('(min-width: 960px) and (pointer: fine)');
+const motionEnabled = () => document.documentElement.classList.contains('js-motion') && !reduceMotion.matches;
+
+function tagReveal(el, type = 'fade-up', delay = 0) {
+  if (!el || el.classList.contains('is-visible')) return;
+  el.dataset.reveal = type;
+  if (delay) el.style.setProperty('--d', delay + 'ms');
+  else el.style.removeProperty('--d');
+}
+
+let revealObserver = null;
+function revealEl(el) {
+  if (!el || el.classList.contains('is-visible')) return;
+  el.classList.add('is-visible');
+  revealObserver?.unobserve(el);
+  const type = el.dataset.reveal;
+  if (type === 'mask' || type === 'photo') {
+    const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+    setTimeout(() => el.classList.add('is-settled'), delay + 860);
+  }
+  if (type === 'veil' || type === 'polaroid') {
+    const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+    setTimeout(() => el.classList.add('is-parallax-ready'), delay + 860);
+  }
+}
+
+function getRevealObserver() {
+  if (revealObserver || !('IntersectionObserver' in window)) return revealObserver;
+  revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting || entry.boundingClientRect.top <= innerHeight) {
+        revealEl(entry.target);
+      }
+    }
+  }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
+  return revealObserver;
+}
+
+function revealInView(scope = document) {
+  const candidates = scope.querySelectorAll('[data-reveal]:not(.is-visible), .block:not(.is-visible), .end:not(.is-visible), .process:not(.is-visible)');
+  if (!candidates.length) return;
+  const nearBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 24;
+  if (!motionEnabled() || nearBottom) {
+    candidates.forEach(revealEl);
+    return;
+  }
+  for (const el of candidates) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= innerHeight * 1.02 || r.bottom <= innerHeight) {
+      revealEl(el);
+    }
+  }
+}
+
+function observeReveals(scope = document, forceVisibleInView = false) {
+  const targets = scope.querySelectorAll('[data-reveal]:not(.is-visible), .block:not(.is-visible), .end:not(.is-visible), .process:not(.is-visible)');
+  if (!targets.length) return;
+  if (!motionEnabled()) {
+    targets.forEach(revealEl);
+    return;
+  }
+  const io = getRevealObserver();
+  for (const el of targets) {
+    if (io) io.observe(el);
+    else revealEl(el);
+  }
+  if (forceVisibleInView) {
+    requestAnimationFrame(() => requestAnimationFrame(() => revealInView(scope)));
+  } else {
+    requestAnimationFrame(() => revealInView(scope));
+  }
+}
+
+function mountMagnetic(scope = document) {
+  if (!fineDesktop.matches || !motionEnabled()) return;
+  const els = scope.querySelectorAll('.primary, .filters button');
+  for (const el of els) {
+    if (el.closest('.related') || el.dataset.magnetBound) continue;
+    el.dataset.magnetBound = '1';
+    el.setAttribute('data-magnet', '');
+    el.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !fineDesktop.matches || reduceMotion.matches) return;
+      const r = el.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      el.classList.remove('is-magnet-reset');
+      el.classList.add('is-magnet');
+      el.style.setProperty('--mx', (nx * 5).toFixed(2) + 'px');
+      el.style.setProperty('--my', (ny * 5).toFixed(2) + 'px');
+    });
+    const reset = () => {
+      el.classList.remove('is-magnet');
+      el.classList.add('is-magnet-reset');
+      el.style.setProperty('--mx', '0px');
+      el.style.setProperty('--my', '0px');
+    };
+    el.addEventListener('pointerleave', reset);
+    el.addEventListener('blur', reset);
+  }
+}
+
+function setupChoreography(scope = document) {
+  // Hero beranda (~0.9s total)
+  const hero = scope.querySelector?.('.hero');
+  if (hero) {
+    tagReveal(hero.querySelector('.intro .status'), 'fade-up', 40);
+    tagReveal(hero.querySelector('.intro h1'), 'mask', 100);
+    tagReveal(hero.querySelector('.portrait'), 'veil', 80);
+    tagReveal(hero.querySelector('.intro > p:not(.summary)'), 'fade-up', 220);
+    tagReveal(hero.querySelector('.intro .summary'), 'fade-up', 300);
+    tagReveal(hero.querySelector('.intro .primary'), 'fade-up', 380);
+    tagReveal(hero.querySelector('.social'), 'fade-up', 460);
+  }
+  // Header halaman detail & arsip
+  const cover = scope.querySelector?.('.cover');
+  if (cover) {
+    tagReveal(cover.querySelector(':scope > img'), 'veil', 60);
+    tagReveal(cover.querySelector('.eyebrow'), 'fade-up', 60);
+    tagReveal(cover.querySelector('h1'), 'mask', 120);
+    tagReveal(cover.querySelector('p'), 'fade-up', 240);
+    tagReveal(cover.querySelector('.actions'), 'fade-up', 320);
+  }
+  const journalEl = scope.querySelector?.('.journal');
+  if (journalEl) {
+    tagReveal(journalEl.querySelector('.eyebrow'), 'fade-up', 40);
+    tagReveal(journalEl.querySelector('h1'), 'mask', 100);
+    tagReveal(journalEl.querySelector('.lead'), 'fade-up', 220);
+    tagReveal(journalEl.querySelector('.views'), 'fade-up', 280);
+    tagReveal(journalEl.querySelector('.figure'), 'fade-up', 340);
+  }
+  const archiveEl = scope.querySelector?.('.archive');
+  if (archiveEl) {
+    tagReveal(archiveEl.querySelector('h1'), 'mask', 80);
+    tagReveal(archiveEl.querySelector('.filters'), 'fade-up', 180);
+  }
+  // Section headings & Tentang Saya / Polaroid / Cara kerja / Toolkit
+  scope.querySelectorAll?.('section.block > h2, section.block > .row > h2, .about > h2, #kontak > h2').forEach(h => tagReveal(h, 'mask', 0));
+  const polaroid = scope.querySelector?.('.about > img');
+  if (polaroid) tagReveal(polaroid, 'polaroid', 80);
+  scope.querySelectorAll?.('.about > div > p, .about > div > strong').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
+  scope.querySelectorAll?.('.bio > div').forEach((el, i) => tagReveal(el, 'fade-up', 100 + i * 80));
+  scope.querySelectorAll?.('.process-steps .step').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
+  const compactProc = scope.querySelector?.('.process .compact');
+  if (compactProc) tagReveal(compactProc, 'fade-up', 60);
+  scope.querySelectorAll?.('dl.tools > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
+  // Kartu proyek (gambar veil + teks menyusul)
+  scope.querySelectorAll?.('.project').forEach((card, i) => {
+    const base = i * 90;
+    tagReveal(card.querySelector('.photo'), 'photo', base);
+    tagReveal(card.querySelector('.project-copy'), 'fade-up', base + 90);
+    tagReveal(card.querySelector('.live'), 'fade-up', base + 140);
+  });
+  // Baris Catatan kerja
+  scope.querySelectorAll?.('.entry').forEach((el, i) => tagReveal(el, 'fade-up', i * 80));
+  const allLink = scope.querySelector?.('#catatan .all');
+  if (allLink) tagReveal(allLink, 'fade-up', 120);
+  // Detail blocks di case-study & catatan
+  scope.querySelectorAll?.('.facts > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 65));
+  scope.querySelectorAll?.('.pair > section, .pair > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.preview').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
+  scope.querySelectorAll?.('.choices li').forEach((el, i) => tagReveal(el, 'fade-up', i * 85));
+  scope.querySelectorAll?.('.findings dl > div, .findings tbody tr').forEach((el, i) => tagReveal(el, 'fade-up', i * 60));
+  scope.querySelectorAll?.('.metrics > div').forEach((el, i) => tagReveal(el, 'fade-up', i * 90));
+  scope.querySelectorAll?.('.walkthrough, .scope, .links, .next, .related, .note-nav, #kontak > .row').forEach(el => tagReveal(el, 'fade-up', 60));
+
+  mountMagnetic(scope);
+}
+
+let scrollRuntimeStarted = false;
+function startScrollRuntime() {
+  if (scrollRuntimeStarted) return;
+  scrollRuntimeStarted = true;
+
+  // Garis reading progress ultra-tipis 1.5px di tepi paling atas
+  let barEl = null;
+  if (page !== '404') {
+    barEl = document.createElement('div');
+    barEl.className = 'scroll-progress';
+    barEl.setAttribute('aria-hidden', 'true');
+    document.body.prepend(barEl);
+  }
+
+  let queued = false;
+  function update() {
+    queued = false;
+    // 1. Reading progress
+    if (barEl && !reduceMotion.matches) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const ratio = Math.max(0, Math.min(1, scrollY / maxScroll));
+      barEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    // 2. Subpage frosted bar > 24px
+    const subBar = $('.bar');
+    if (subBar) subBar.classList.toggle('scrolled', scrollY > 24);
+    // 3. Reveal failsafe on scroll
+    revealInView();
+    // 4. Micro-parallax halus (+-14px, khusus desktop pointer:fine >= 960px)
+    const portrait = $('.hero .portrait');
+    const polaroid = $('.about > img');
+    if (fineDesktop.matches && !reduceMotion.matches) {
+      if (portrait) {
+        const heroH = Math.max(1, $('.hero').offsetHeight);
+        const prog = Math.max(-1, Math.min(1, scrollY / heroH));
+        portrait.style.setProperty('--py', (-prog * 14).toFixed(2) + 'px');
+      }
+      if (polaroid) {
+        const r = polaroid.getBoundingClientRect();
+        const mid = (r.top + r.height / 2 - innerHeight / 2) / Math.max(1, innerHeight);
+        const clamped = Math.max(-1, Math.min(1, mid));
+        polaroid.style.setProperty('--py', (clamped * 14).toFixed(2) + 'px');
+      }
+    } else {
+      if (portrait) portrait.style.setProperty('--py', '0px');
+      if (polaroid) polaroid.style.setProperty('--py', '0px');
+    }
+  }
+  function schedule() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('pageshow', schedule);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  schedule();
+}
+
+function mountPageTransitions() {
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-leaving');
+    revealInView();
+  });
+  document.addEventListener('click', e => {
+    if (!motionEnabled() || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const rawHref = a.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(a.href, location.href); } catch { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    e.preventDefault();
+    document.body.classList.add('is-leaving');
+    setTimeout(() => { location.href = url.href; }, 180);
+  });
+}
 
 function enableMenu() {
   const toggle = $('#toggle');
@@ -73,7 +324,7 @@ function trackDesktopSection() {
   let queued = false;
   function refresh() {
     queued = false;
-    const scrolling = desktop.matches && scrollY > 8;
+    const scrolling = desktop.matches && scrollY > 24;
     const atEnd = scrolling && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const limit = header.offsetHeight + Math.min(160, innerHeight * 0.2);
     let active = -1;
@@ -106,9 +357,33 @@ function trackDesktopSection() {
 function filterList(options, render) {
   const group = $('.filters');
   group.innerHTML = ['Semua', ...new Set(options)].map(label => `<button>${escapeHTML(label)}</button>`).join('');
+  let indicator = null;
+  if (motionEnabled()) {
+    group.classList.add('has-indicator');
+    indicator = document.createElement('span');
+    indicator.className = 'filter-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    group.append(indicator);
+  }
+  function moveIndicator(btn) {
+    if (!indicator || !btn) return;
+    const x = btn.offsetLeft;
+    const y = btn.offsetTop + btn.offsetHeight - 4;
+    const w = btn.offsetWidth;
+    indicator.style.transform = `translate3d(${x}px, ${y}px, 0) scaleX(${w})`;
+    indicator.classList.add('is-ready');
+  }
+  let initialized = false;
   function select(value) {
-    for (const btn of group.children) btn.setAttribute('aria-pressed', btn.textContent === value);
-    render(value);
+    let activeBtn = null;
+    for (const btn of group.querySelectorAll('button')) {
+      const isMatch = btn.textContent === value;
+      btn.setAttribute('aria-pressed', isMatch);
+      if (isMatch) activeBtn = btn;
+    }
+    render(value, initialized);
+    requestAnimationFrame(() => moveIndicator(activeBtn));
+    initialized = true;
   }
   group.onclick = e => {
     const btn = e.target.closest('button');
@@ -116,24 +391,30 @@ function filterList(options, render) {
     if (location.protocol.startsWith('http')) history.replaceState({...history.state, filter:btn.textContent}, '');
     select(btn.textContent);
   };
+  window.addEventListener('resize', () => moveIndicator(group.querySelector('button[aria-pressed="true"]')));
+  mountMagnetic(group);
   select(options.includes(history.state?.filter) ? history.state.filter : 'Semua');
 }
 
-function listNotes(items) {
-  $('#updates').innerHTML = items.map(n => `
+function listNotes(items, animateNow = false) {
+  const container = $('#updates');
+  container.innerHTML = items.map(n => `
     <a class="entry" href="${noteURL(n)}">
       <span class="entry-art">${img(n.image,'',false,n.title)}</span>
       <time datetime="${escapeHTML(n.month)}">${month(n.month)}${page==='catatan' && n.tag ? '<small>'+escapeHTML(n.tag)+'</small>' : ''}</time>
       <div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.summary)}</p></div><span class="entry-cue" aria-hidden="true">Baca</span>
     </a>`).join('') || '<p>Belum ada catatan.</p>';
+  setupChoreography(container);
+  observeReveals(container, animateNow);
 }
 
 function home() {
   const categories = projects.map(x => x.category).sort((a,b) => a.localeCompare(b));
-  filterList(categories, category => {
+  filterList(categories, (category, isSwitch) => {
     const shown = projects.filter(p => category === 'Semua' || p.category === category);
-    $('#projects').dataset.count = shown.length;
-    $('#projects').innerHTML = shown.map(p => `
+    const grid = $('#projects');
+    grid.dataset.count = shown.length;
+    grid.innerHTML = shown.map(p => `
       <article class="project" data-project="${escapeHTML(p.id)}">
         <a class="project-link" href="${projectURL(p)}">
         <div class="photo">${img(p.cover, '', false, p.title)}</div>
@@ -144,6 +425,8 @@ function home() {
         </a>
         ${p.url && p.quickLink ? external(p.url,p.quickLink,'live') : ''}
       </article>`).join('') || '<p>Belum ada proyek.</p>';
+    setupChoreography(grid);
+    observeReveals(grid, isSwitch);
   });
   listNotes(notes.slice(0,3));
   trackDesktopSection();
@@ -187,16 +470,30 @@ function mountFlow(steps) {
       <div class="walk-controls"><button id="prev-step" aria-label="Langkah sebelumnya">${icon('left')}</button>
       <button class="primary" id="try"></button></div></div>
     </div>`;
-  let step = 0;
+  let step = 0, mounted = false;
   const prev = $('#prev-step'), next = $('#try');
+  function animateFlow(el, cls) {
+    if (!el || !motionEnabled()) return;
+    el.classList.remove('flow-enter-next', 'flow-enter-prev');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
   function show(i) {
+    const dir = i >= step ? 'flow-enter-next' : 'flow-enter-prev';
     step = i;
     const [name,index,description,cta] = steps[i];
     panel.dataset.stage = i;
     for (const button of panel.querySelectorAll('[data-step]')) button.setAttribute('aria-pressed',Number(button.dataset.step)===i);
     $('.walk-image').dataset.show = index;
-    $('.snapshot').innerHTML = img(gallery[index][0],gallery[index][1],false,name);
-    $('.walk-copy [role=status]').innerHTML = `<small>Langkah ${i+1} dari ${steps.length}</small><h3>${escapeHTML(name)}</h3><p>${escapeHTML(description)}</p>`;
+    const snap = $('.snapshot');
+    const copyStatus = $('.walk-copy [role=status]');
+    snap.innerHTML = img(gallery[index][0],gallery[index][1],false,name);
+    copyStatus.innerHTML = `<small>Langkah ${i+1} dari ${steps.length}</small><h3>${escapeHTML(name)}</h3><p>${escapeHTML(description)}</p>`;
+    if (mounted) {
+      animateFlow(snap, dir);
+      animateFlow(copyStatus, dir);
+    }
+    mounted = true;
     next.textContent = cta;
     prev.disabled = i===0;
   }
@@ -296,7 +593,7 @@ function archive() {
     <div class="row"><h1>Catatan <em>kerja</em></h1>
     <div class="filters" role="group" aria-label="Tahun terbit"></div></div>
     <div id="updates" aria-live="polite"></div></div>${bottom(back)}`;
-  filterList(years, year => listNotes(notes.filter(n => year==='Semua'||n.month.startsWith(year))));
+  filterList(years, (year, isSwitch) => listNotes(notes.filter(n => year==='Semua'||n.month.startsWith(year)), isSwitch));
 }
 
 function journal(n) {
@@ -361,14 +658,33 @@ function openGallery(index, source) {
     zoom.textContent = state ? 'Perkecil −' : 'Perbesar +';
     view.scrollTo(0,0);
   }
-  function move(by) {
+  function move(by, isInitial = false) {
     index = (index+by+gallery.length)%gallery.length;
     zoom.disabled = false;
     const [src, title, description, kind] = gallery[index];
     view.innerHTML = img(src,title,true);
+    const imgEl = view.querySelector('img');
+    if (imgEl && motionEnabled()) {
+      imgEl.classList.add(isInitial ? 'slide-open' : (by >= 0 ? 'slide-next' : 'slide-prev'));
+    }
     setZoom(false);
-    $('.caption span').textContent = (kind ? kind+' · ':'') + title + ' — ' + (index+1) + ' / ' + gallery.length;
-    $('.caption small').textContent = description || '';
+    const cap = box.querySelector('.caption');
+    cap.querySelector('span').textContent = (kind ? kind+' · ':'') + title + ' — ' + (index+1) + ' / ' + gallery.length;
+    cap.querySelector('small').textContent = description || '';
+    if (!isInitial && motionEnabled()) {
+      cap.classList.remove('is-shifting');
+      void cap.offsetWidth;
+      cap.classList.add('is-shifting');
+    }
+  }
+  let closing = false;
+  function closeAnimated() {
+    if (closing) return;
+    if (!motionEnabled()) { box.close(); return; }
+    closing = true;
+    box.classList.remove('is-open');
+    box.classList.add('is-closing');
+    setTimeout(() => box.close(), 210);
   }
   prev.hidden = next.hidden = gallery.length===1;
   prev.onclick = () => move(-1);
@@ -377,10 +693,16 @@ function openGallery(index, source) {
   let start, didSwipe = false, timer;
   view.onclick = e => {
     if (didSwipe) return;
-    if (e.target === view) box.close();
+    if (e.target === view) closeAnimated();
     else if (e.target.tagName === 'IMG' && !zoom.disabled) zoom.click();
   };
-  $('#close').onclick = () => box.close();
+  $('#close').onclick = closeAnimated;
+  box.addEventListener('cancel', e => {
+    if (motionEnabled() && !closing) {
+      e.preventDefault();
+      closeAnimated();
+    }
+  });
   box.onclose = () => { clearTimeout(timer); box.remove(); source.focus({preventScroll:true}); };
   box.onkeydown = e => {
     if (!view.classList.contains('zoom') && gallery.length>1 && ['ArrowLeft','ArrowRight'].includes(e.key))
@@ -405,7 +727,8 @@ function openGallery(index, source) {
     }
   }, {passive:true});
   box.showModal();
-  move(0);
+  move(0, true);
+  requestAnimationFrame(() => box.classList.add('is-open'));
 }
 
 async function copy(value) {
@@ -429,7 +752,12 @@ async function copy(value) {
   toast.setAttribute('role','status');
   toast.textContent = (isURL ? 'Tautan' : 'Email') + ' disalin';
   document.body.append(toast);
-  setTimeout(()=>toast.remove(),2400);
+  requestAnimationFrame(() => toast.classList.add('is-shown'));
+  setTimeout(() => {
+    toast.classList.remove('is-shown');
+    toast.classList.add('is-leaving');
+    setTimeout(() => toast.remove(), 240);
+  }, 2200);
 }
 
 document.addEventListener('click', e=>{
@@ -469,7 +797,13 @@ async function loadData(file) {
   return response.json();
 }
 async function init() {
-  if (page==='404') return missing();
+  mountPageTransitions();
+  if (page==='404') {
+    missing();
+    setupChoreography(document);
+    observeReveals(document, true);
+    return;
+  }
   if (page==='home') enableMenu();
   try {
     [projects,notes] = await Promise.all(['projects','updates'].map(loadData));
@@ -483,16 +817,27 @@ async function init() {
     else if (page==='catatan' && !id) archive();
     else {
       const item = (page==='catatan'?notes:projects).find(x=>x.id===id);
-      if (!item) return missing();
+      if (!item) {
+        missing();
+        setupChoreography(document);
+        observeReveals(document, true);
+        return;
+      }
       if (page==='catatan') journal(item);
       else caseStudy(item);
     }
+    setupChoreography(document);
+    observeReveals(document, true);
+    startScrollRuntime();
+    setTimeout(() => revealInView(document), 1100);
     const anchor = location.hash.slice(1);
     if (anchor && (!scrollY || performance.getEntriesByType('navigation')[0]?.type==='navigate')) {
       document.getElementById(anchor)?.scrollIntoView({behavior:'instant'});
+      requestAnimationFrame(() => revealInView(document));
     }
   } catch(error) {
     console.error(error);
+    document.documentElement.classList.remove('js-motion');
     const retry = `<p>Konten belum bisa dimuat. ${location.protocol==='file:'?'Buka folder melalui server lokal sesuai README.':''} <a href="">Coba lagi ↻</a></p>`;
     if (page==='home') $('#projects').innerHTML = $('#updates').innerHTML = retry;
     else $('#content').innerHTML = retry+'<a href="index.html">Kembali ke beranda</a>';
